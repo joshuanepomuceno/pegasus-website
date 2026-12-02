@@ -3,13 +3,13 @@ import { z } from "zod";
 /** Shared by the contact form (client) and the API route (server). */
 
 export const interestOptions = [
-  { value: "tarapickle", label: "TaraPickle" },
   { value: "olympus", label: "Pegasus Olympus (CMS)" },
   { value: "ares", label: "Pegasus Ares (project management)" },
   { value: "hephaestus", label: "Pegasus Hephaestus (HR)" },
   { value: "hermes", label: "Pegasus Hermes (accounting and CRM)" },
   { value: "partnership", label: "Partnership" },
-  { value: "solutions", label: "Solutions / software engagement" },
+  { value: "solutions", label: "Tailoring for my organization" },
+  { value: "tarapickle", label: "TaraPickle (sports venture)" },
   { value: "general", label: "General inquiry" },
 ] as const;
 

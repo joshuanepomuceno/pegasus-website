@@ -20,7 +20,7 @@ export default function SolutionsPage() {
     <>
       <PageHeader
         title="Practical technology for evolving organizations."
-        lead="Our focus is building our own products. Alongside them, we are open to selective engagements where our approach to engineering can help an organization solve a well-defined problem."
+        lead="Our base applications cover the essentials. We then tailor them, and connect and extend them where needed, so the software fits the way your organization works."
       >
         <div className="mt-8">
           <ButtonLink href="/contact?interest=solutions" variant="light" arrow>
@@ -35,7 +35,7 @@ export default function SolutionsPage() {
             <SectionHeading
               id="areas-title"
               title="Where we can help."
-              lead="Potential engagement areas, considered case by case and subject to fit and capacity."
+              lead="Engagements are considered case by case, subject to fit and capacity."
             />
           </div>
           <div className="lg:col-span-8">

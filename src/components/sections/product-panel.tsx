@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { productList, type Product } from "@/content/products";
+import { businessProducts, ventures, type Product } from "@/content/products";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CourtPlan, LeaveCalendar, type Motion } from "./drawings";
 import { ContentEditor, SalesLedger, TaskBoard } from "./product-drawings";
@@ -86,18 +86,27 @@ export function ProductPanel({
   );
 }
 
-/** TaraPickle as a wide panel, then the Pegasus business products in pairs. */
+/** Business products (the core focus) in pairs, then TaraPickle as a separate venture. */
 export function ProductPortfolio({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   return (
-    <ul className="grid gap-6 md:grid-cols-2">
-      {productList.map((product) => {
-        const wide = product.slug === "tarapickle";
-        return (
-          <li key={product.slug} className={wide ? "md:col-span-2" : ""}>
-            <ProductPanel product={product} headingLevel={headingLevel} wide={wide} />
+    <div>
+      <ul className="grid gap-6 md:grid-cols-2">
+        {businessProducts.map((product) => (
+          <li key={product.slug}>
+            <ProductPanel product={product} headingLevel={headingLevel} />
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      <p className="mt-14 border-t border-border pt-6 text-sm font-semibold text-muted">
+        Also from Pegasus: our sports venture
+      </p>
+      <ul className="mt-6 grid gap-6">
+        {ventures.map((product) => (
+          <li key={product.slug}>
+            <ProductPanel product={product} headingLevel={headingLevel} wide />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

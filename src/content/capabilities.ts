@@ -30,18 +30,26 @@ export const capabilities = [
   },
 ] as const;
 
+/** How a Pegasus base application becomes the right fit for a client. */
 export const approachSteps = [
-  { title: "Discover", body: "Understand the problem and the people who experience it." },
-  { title: "Design", body: "Define the experience, the architecture and measurable goals." },
-  { title: "Build", body: "Implement, test and iterate in small, reviewable steps." },
-  { title: "Evolve", body: "Learn from feedback and keep improving after release." },
+  { title: "Discover", body: "Understand how your organization works today: your processes, people and pain points." },
+  { title: "Configure", body: "Set up the base application around your structure, roles and data." },
+  { title: "Tailor", body: "Adapt workflows, fields, reports and integrations to the needs the base does not cover." },
+  { title: "Evolve", body: "Keep improving the fit as your organization and requirements grow." },
+] as const;
+
+/** What tailoring can cover, shown on each business product page. */
+export const tailoringAreas = [
+  { title: "Your workflows", body: "Approval steps, statuses and rules shaped around how your team already works." },
+  { title: "Your data", body: "Fields, records and reports that reflect the information your organization tracks." },
+  { title: "Your systems", body: "Connections to the tools you already rely on, where it makes sense." },
 ] as const;
 
 export const engagementAreas = [
   {
     key: "product",
-    title: "Software product development",
-    body: "Shaping and building software around a clearly defined problem, with maintainability in mind from the start.",
+    title: "Tailored Pegasus applications",
+    body: "Starting from a Pegasus base application and fitting it to your workflows, data and reporting needs.",
   },
   {
     key: "automation",

@@ -5,6 +5,8 @@ import { Section, SectionHeading } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ProductDrawing } from "./product-panel";
+import { FeatureGrid } from "./feature-grid";
+import { tailoringAreas } from "@/content/capabilities";
 
 export function ProductPage({ product }: { product: Product }) {
   const { page, accent } = product;
@@ -93,6 +95,20 @@ export function ProductPage({ product }: { product: Product }) {
           </ul>
         </div>
       </Section>
+
+      {product.slug !== "tarapickle" ? (
+        <Section labelledBy="tailoring-title">
+          <SectionHeading
+            id="tailoring-title"
+            layout="split"
+            title="Tailored to your organization."
+            lead={`${product.name} is a base application. We start from it and fit it to how your organization works, instead of asking you to change the way you work.`}
+          />
+          <div className="mt-10">
+            <FeatureGrid items={[...tailoringAreas]} columns={3} />
+          </div>
+        </Section>
+      ) : null}
 
       <section aria-labelledby="product-cta-title" className="on-dark text-white" style={{ backgroundColor: accent.deep }}>
         <div className="container-page flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center md:py-20">

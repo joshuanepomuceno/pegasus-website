@@ -10,7 +10,7 @@ import { ContactForm, ContactFormFromParams } from "@/components/contact/contact
 
 export const metadata = pageMetadata({
   title: "Contact",
-  description: "Product, business and partnership inquiries for Pegasus, TaraPickle and Pegasus Hephaestus.",
+  description: "Inquiries about Pegasus business software for SMEs, tailoring for your organization, partnerships and TaraPickle.",
   path: "/contact",
 });
 
@@ -76,9 +76,9 @@ export default function ContactPage() {
                 </li>
               ))}
               <li className="border-t border-border py-5">
-                <p className="font-semibold text-ink">Partnerships and engagements</p>
+                <p className="font-semibold text-ink">Tailoring and partnerships</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
-                  Collaboration ideas, or a software requirement your organization would like to discuss.
+                  How one of our applications could be fitted to your organization, or ideas for working together.
                 </p>
               </li>
             </ul>

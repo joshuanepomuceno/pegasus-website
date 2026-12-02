@@ -49,15 +49,14 @@ export default function AboutPage() {
           </div>
           <div className="space-y-5 text-lead text-muted lg:col-span-7">
             <p>
-              Pegasus builds, owns and commercializes its own software products. Our initiatives span sports
-              technology and business software for content, projects, people, and accounting and customer
-              relationships. These are different domains connected by the same goal: reduce friction for the people
-              doing the work.
+              Pegasus builds and owns a set of base applications for small and medium enterprises: content
+              management, project management, HR, and accounting and CRM. Each covers the essentials an SME needs, and
+              each is designed to be tailored, so a client starts from something proven instead of from a blank page.
             </p>
             <p>
               Owning our products means we think about the long term: how software will be maintained, how it will
-              scale and how it will earn the trust of the people who rely on it. Alongside our products, we intend to
-              offer selective engagements where our engineering approach is a good fit.
+              scale and how it will earn the trust of the people who rely on it. Alongside our business software,
+              TaraPickle is our sports venture for the pickleball community.
             </p>
           </div>
         </div>

@@ -117,12 +117,7 @@ export function LeaveCalendar({
   );
 }
 
-function CourtMini(props: DrawingProps) {
-  return <CourtPlan {...props} showPlay={false} />;
-}
-
 const productModules: { name: string; Drawing: ComponentType<DrawingProps> }[] = [
-  { name: "TaraPickle", Drawing: CourtMini },
   { name: "Olympus", Drawing: ContentEditor },
   { name: "Ares", Drawing: TaskBoard },
   { name: "Hephaestus", Drawing: LeaveCalendar },
@@ -131,16 +126,16 @@ const productModules: { name: string; Drawing: ComponentType<DrawingProps> }[] =
 
 /**
  * Hero blueprint: the wing mark constructed with drafting lines, connected
- * by a bus line to every product. Communicates "one company, its products".
+ * by a bus line to the four Pegasus base applications for SMEs.
  */
 export function HeroBlueprint({ className = "" }: { className?: string }) {
   const grid = [];
   for (let x = 0; x <= 720; x += 40) grid.push(<line key={`v${x}`} x1={x} y1="0" x2={x} y2="600" />);
   for (let y = 0; y <= 600; y += 40) grid.push(<line key={`h${y}`} x1="0" y1={y} x2="720" y2={y} />);
 
-  const chipW = 128;
-  const gap = 10;
-  const chips = productModules.map((m, i) => ({ ...m, x: 21 + i * (chipW + gap) }));
+  const chipW = 160;
+  const gap = 12;
+  const chips = productModules.map((m, i) => ({ ...m, x: 22 + i * (chipW + gap) }));
 
   return (
     <svg viewBox="0 0 720 600" className={`motion-load ${className}`} aria-hidden="true" focusable="false" preserveAspectRatio="xMinYMax meet">
@@ -185,9 +180,9 @@ export function HeroBlueprint({ className = "" }: { className?: string }) {
 
       {/* Product modules */}
       {chips.map((c, i) => (
-        <g key={c.name} className={`m-rise d${Math.min(9, 7 + Math.ceil(i / 2))}`}>
+        <g key={c.name} className={`m-rise d${Math.min(9, 7 + i)}`}>
           <rect x={c.x} y="420" width={chipW} height="150" rx="12" fill="#0F2440" stroke="#93C5FD" strokeOpacity="0.5" />
-          <c.Drawing motion="none" frame={{ x: c.x + 10, y: 432, width: chipW - 20, height: 92 }} />
+          <c.Drawing motion="none" frame={{ x: c.x + 12, y: 434, width: chipW - 24, height: 88 }} />
           <text x={c.x + chipW / 2} y="552" textAnchor="middle" fontSize="16" fontWeight="600" fill="#FFFFFF">
             {c.name}
           </text>

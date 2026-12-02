@@ -64,7 +64,7 @@ export const products: Record<ProductSlug, Product> = {
     summary:
       "A platform designed to connect pickleball players, clubs, court operators and tournament organizers.",
     status: "initiative",
-    category: "Sports technology",
+    category: "Sports venture",
     href: "/products/tarapickle",
     inquiryHref: "/contact?interest=tarapickle",
     inquiryLabel: "Inquire about TaraPickle",
@@ -141,7 +141,7 @@ export const products: Record<ProductSlug, Product> = {
         },
       ],
       notes: [
-        "TaraPickle is an independent product identity developed by Pegasus.",
+        "TaraPickle is a sports venture of Pegasus with its own independent product identity.",
         "Feature availability will be announced when it is confirmed.",
       ],
     },
@@ -255,7 +255,7 @@ export const products: Record<ProductSlug, Product> = {
     summary:
       "A Philippine-focused HR information system initiative designed to bring employee administration and HR workflows together.",
     status: "initiative",
-    category: "Enterprise HR software",
+    category: "HR information system",
     href: "/products/hephaestus",
     inquiryHref: "/contact?interest=hephaestus",
     inquiryLabel: "Inquire about Hephaestus",
@@ -369,13 +369,12 @@ export const products: Record<ProductSlug, Product> = {
   },
 };
 
-export const productList: Product[] = [
-  products.tarapickle,
-  products.olympus,
-  products.ares,
-  products.hephaestus,
-  products.hermes,
-];
+/**
+ * Pegasus's core focus: base applications for SMEs, tailored per client.
+ * TaraPickle is a separate sports venture and is always listed after them.
+ */
+export const businessProducts: Product[] = [products.olympus, products.ares, products.hephaestus, products.hermes];
 
-/** Pegasus business software, shown together after TaraPickle. */
-export const businessProducts: Product[] = productList.filter((p) => p.slug !== "tarapickle");
+export const ventures: Product[] = [products.tarapickle];
+
+export const productList: Product[] = [...businessProducts, ...ventures];

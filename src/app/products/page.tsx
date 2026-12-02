@@ -7,7 +7,7 @@ import { CtaBanner } from "@/components/sections/cta-banner";
 export const metadata = pageMetadata({
   title: "Products",
   description:
-    "The Pegasus product portfolio: TaraPickle for the pickleball community, and Pegasus Olympus, Ares, Hephaestus and Hermes for business operations.",
+    "Pegasus business software for SMEs: Olympus (CMS), Ares (project management), Hephaestus (HR) and Hermes (accounting and CRM), plus the TaraPickle sports venture.",
   path: "/products",
 });
 
@@ -16,7 +16,7 @@ export default function ProductsPage() {
     <>
       <PageHeader
         title="Products built around real people."
-        lead="Pegasus builds and owns its products. Each has its own identity and focus, developed with the same engineering approach."
+        lead="Base applications for the everyday operations of SMEs, tailored to each client, plus TaraPickle, our sports venture."
       />
       <Section labelledBy="portfolio-title">
         <h2 id="portfolio-title" className="sr-only">

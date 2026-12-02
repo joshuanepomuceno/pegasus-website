@@ -26,9 +26,9 @@ export default function HomePage() {
               {company.tagline}
             </h1>
             <p className="mt-6 max-w-xl text-lead text-slate-300">
-              We build software products that simplify complex operations, connect communities and help businesses
-              move forward. Our approach brings together thoughtful design, modern engineering and intelligent
-              automation.
+              We build business software for small and medium enterprises: content management, project
+              management, HR, and accounting and CRM. Each starts from a Pegasus base application and is tailored to
+              the way your organization works.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/products" variant="light" arrow>
@@ -54,7 +54,7 @@ export default function HomePage() {
           id="build-title"
           layout="split"
           title="Software for real-world challenges."
-          lead="From sports communities to workplace operations, we focus on practical solutions designed around the people who use them."
+          lead="Four base applications for the everyday operations of SMEs, each one ready to be fitted to your organization."
         />
         <div className="mt-12">
           <ProductPortfolio />
@@ -68,7 +68,7 @@ export default function HomePage() {
             <SectionHeading
               id="capabilities-title"
               title="Engineering that starts with the problem."
-              lead="The disciplines we bring together as we build our products."
+              lead="The disciplines behind our applications and the way we tailor them."
             />
           </div>
           <div className="lg:col-span-8">
@@ -83,11 +83,11 @@ export default function HomePage() {
           id="approach-title"
           layout="split"
           dark
-          title="From idea to meaningful impact."
-          lead="The engineering philosophy we apply to every product we build."
+          title="From base application to the right fit."
+          lead="No two organizations work the same way. We start from a proven base and tailor it to yours."
         />
         <div className="mt-14">
-          <Route steps={approachSteps} dark loop="Each release feeds what we discover next." />
+          <Route steps={approachSteps} dark loop="The fit keeps improving as your organization grows." />
         </div>
       </Section>
 
@@ -97,7 +97,7 @@ export default function HomePage() {
           id="company-title"
           layout="split"
           title="Built in the Philippines. Designed to grow."
-          lead="Pegasus brings together product thinking, software architecture and business operations with the ambition of building technology that can serve local and international markets."
+          lead="Pegasus brings together product thinking, software architecture and business operations to build software for Philippine SMEs, with the ambition of serving international markets as well."
           action={
             <ButtonLink href="/about" variant="secondary" arrow>
               About Pegasus
