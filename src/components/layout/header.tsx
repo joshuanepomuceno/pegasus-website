@@ -63,8 +63,8 @@ function ProductsMenu({ item, pathname }: { item: NavItem; pathname: string }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-[0.9375rem] font-medium transition-colors duration-150 hover:text-blue ${
-          active ? "text-blue" : "text-ink"
+        className={`inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-[0.9375rem] font-medium transition-colors duration-150 hover:text-teal-700 ${
+          active ? "text-teal-700" : "text-ink"
         }`}
       >
         {item.label}
@@ -95,7 +95,7 @@ function ProductsMenu({ item, pathname }: { item: NavItem; pathname: string }) {
             <Link
               href={item.href}
               aria-current={pathname === item.href ? "page" : undefined}
-              className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-blue transition-colors duration-150 hover:bg-surface"
+              className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-teal-700 transition-colors duration-150 hover:bg-surface"
             >
               View all products
             </Link>
@@ -149,7 +149,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
                   href={item.href}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={`flex min-h-11 items-center rounded-lg px-3 text-base font-medium hover:bg-surface ${
-                    isActive(pathname, item.href) ? "text-blue" : "text-ink"
+                    isActive(pathname, item.href) ? "text-teal-700" : "text-ink"
                   }`}
                 >
                   {item.label}
@@ -162,7 +162,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
                           href={child.href}
                           aria-current={pathname === child.href ? "page" : undefined}
                           className={`flex min-h-11 items-center rounded-lg px-3 text-[0.9375rem] hover:bg-surface ${
-                            pathname === child.href ? "text-blue" : "text-muted"
+                            pathname === child.href ? "text-teal-700" : "text-muted"
                           }`}
                         >
                           {child.label}
@@ -203,8 +203,8 @@ export function Header() {
                   <Link
                     href={item.href}
                     aria-current={pathname === item.href ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-md px-3 text-[0.9375rem] font-medium transition-colors duration-150 hover:text-blue ${
-                      isActive(pathname, item.href) ? "text-blue" : "text-ink"
+                    className={`inline-flex min-h-11 items-center rounded-md px-3 text-[0.9375rem] font-medium transition-colors duration-150 hover:text-teal-700 ${
+                      isActive(pathname, item.href) ? "text-teal-700" : "text-ink"
                     }`}
                   >
                     {item.label}

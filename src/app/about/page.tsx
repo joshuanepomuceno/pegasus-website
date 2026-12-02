@@ -27,14 +27,14 @@ export default function AboutPage() {
           Mission and vision
         </h2>
         <dl className="grid gap-x-12 md:grid-cols-2">
-          <div className="border-t-2 border-blue py-8">
-            <dt className="text-sm font-semibold text-blue">Our mission</dt>
+          <div className="border-t-2 border-teal-700 py-8">
+            <dt className="text-sm font-semibold text-teal-700">Our mission</dt>
             <dd className="mt-4 text-2xl font-medium leading-snug tracking-tight text-ink md:text-[1.75rem]">
               {company.mission}
             </dd>
           </div>
-          <div className="border-t-2 border-navy py-8">
-            <dt className="text-sm font-semibold text-navy">Our vision</dt>
+          <div className="border-t-2 border-charcoal py-8">
+            <dt className="text-sm font-semibold text-charcoal">Our vision</dt>
             <dd className="mt-4 text-2xl font-medium leading-snug tracking-tight text-ink md:text-[1.75rem]">
               {company.vision}
             </dd>
@@ -73,7 +73,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section tone="navy" labelledBy="principles-title">
+      <Section tone="charcoal" labelledBy="principles-title">
         <SectionHeading
           id="principles-title"
           layout="split"

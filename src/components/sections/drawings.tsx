@@ -61,7 +61,7 @@ const LEAVE: [number, number, number][] = [
 /** A two-week leave calendar: people as rows, leave as ribbons. */
 export function LeaveCalendar({
   className = "",
-  tone = { line: "#93C5FD", fill: "#1C3A61", accent: "#93C5FD" },
+  tone = { line: "#14B8A6", fill: "#2C3A47", accent: "#14B8A6" },
   motion = "view",
   frame,
 }: DrawingProps & { tone?: Tone }) {
@@ -125,7 +125,7 @@ const productModules: { name: string; Drawing: ComponentType<DrawingProps> }[] =
 ];
 
 /**
- * Hero blueprint: the wing mark constructed with drafting lines, connected
+ * Hero blueprint: the Pegasus mark set on drafting lines, connected
  * by a bus line to the four Pegasus base applications for SMEs.
  */
 export function HeroBlueprint({ className = "" }: { className?: string }) {
@@ -139,49 +139,36 @@ export function HeroBlueprint({ className = "" }: { className?: string }) {
 
   return (
     <svg viewBox="0 0 720 600" className={`motion-load ${className}`} aria-hidden="true" focusable="false" preserveAspectRatio="xMinYMax meet">
-      <g className="m-fade" stroke="#93C5FD" strokeOpacity="0.1" strokeWidth="1">{grid}</g>
+      <g className="m-fade" stroke="#14B8A6" strokeOpacity="0.1" strokeWidth="1">{grid}</g>
 
       {/* Construction lines */}
-      <g className="m-fade d1" fill="none" stroke="#93C5FD" strokeOpacity="0.45" strokeWidth="1.25">
+      <g className="m-fade d1" fill="none" stroke="#14B8A6" strokeOpacity="0.45" strokeWidth="1.25">
         <circle cx="200" cy="300" r="190" strokeDasharray="4 6" />
         <line x1="200" y1="300" x2="420" y2="40" strokeDasharray="4 6" />
         <line x1="40" y1="300" x2="600" y2="300" />
         <path d="M 200 300 m 70 0 a 70 70 0 0 0 -24 -53" />
       </g>
-      <text className="m-fade d6" x="282" y="270" fontSize="14" fill="#93C5FD" fillOpacity="0.8">
+      <text className="m-fade d6" x="282" y="270" fontSize="14" fill="#14B8A6" fillOpacity="0.8">
         50°
       </text>
 
-      {/* Wing facets */}
-      <path className="m-rise d2" d="M90 300 L330 40 L380 130 L210 300 Z" fill="#FFFFFF" />
-      <path className="m-rise d3" d="M230 300 L395 150 L445 230 L370 300 Z" fill="#93C5FD" />
-      <path className="m-rise d4" d="M390 300 L455 245 L500 300 Z" fill="#2563EB" stroke="#93C5FD" strokeWidth="1.5" />
-
-      <g className="m-fade d5" fill="#142B49" stroke="#93C5FD" strokeWidth="2">
-        {[
-          [90, 300],
-          [330, 40],
-          [380, 130],
-          [500, 300],
-        ].map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="5" />
-        ))}
-      </g>
+      {/* The Pegasus mark, set on the construction lines */}
+      <image className="m-rise d2" href="/brand/pegasus-icon-on-dark.png" x="70" y="30" width="420" height="287" />
 
       {/* Bus line from the wing to each product */}
-      <g fill="none" stroke="#93C5FD" strokeWidth="1.5" strokeOpacity="0.7">
+      <g fill="none" stroke="#14B8A6" strokeWidth="1.5" strokeOpacity="0.7">
         <path className="m-draw d6" pathLength={1} d="M300 300 V 380" />
         <path className="m-draw d6" pathLength={1} d={`M${chips[0].x + chipW / 2} 380 H ${chips[chips.length - 1].x + chipW / 2}`} />
         {chips.map((c) => (
           <path key={c.name} className="m-draw d7" pathLength={1} d={`M${c.x + chipW / 2} 380 V 420`} />
         ))}
       </g>
-      <circle className="m-fade d6" cx="300" cy="380" r="5" fill="#142B49" stroke="#93C5FD" strokeWidth="2" />
+      <circle className="m-fade d6" cx="300" cy="380" r="5" fill="#1F2933" stroke="#14B8A6" strokeWidth="2" />
 
       {/* Product modules */}
       {chips.map((c, i) => (
         <g key={c.name} className={`m-rise d${Math.min(9, 7 + i)}`}>
-          <rect x={c.x} y="420" width={chipW} height="150" rx="12" fill="#0F2440" stroke="#93C5FD" strokeOpacity="0.5" />
+          <rect x={c.x} y="420" width={chipW} height="150" rx="12" fill="#18212A" stroke="#14B8A6" strokeOpacity="0.5" />
           <c.Drawing motion="none" frame={{ x: c.x + 12, y: 434, width: chipW - 24, height: 88 }} />
           <text x={c.x + chipW / 2} y="552" textAnchor="middle" fontSize="16" fontWeight="600" fill="#FFFFFF">
             {c.name}
@@ -192,16 +179,14 @@ export function HeroBlueprint({ className = "" }: { className?: string }) {
   );
 }
 
-/** Large wing used in the closing call-to-action band. */
+/** The Pegasus mark drawn large in the closing call-to-action band. */
 export function WingLines({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 400 300" className={`motion-view ${className}`} aria-hidden="true" focusable="false" preserveAspectRatio="xMaxYMax meet">
       <g fill="none" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5">
         <circle cx="110" cy="300" r="200" strokeDasharray="4 6" />
       </g>
-      <path className="m-rise d1" d="M40 300 L230 60 L270 130 L140 300 Z" fill="#FFFFFF" />
-      <path className="m-rise d3" d="M160 300 L285 160 L320 220 L255 300 Z" fill="#93C5FD" />
-      <path className="m-rise d5" d="M270 300 L325 240 L360 300 Z" fill="#142B49" />
+      <image className="m-rise d1" href="/brand/pegasus-icon-on-dark.png" x="20" y="40" width="370" height="253" opacity="0.9" />
     </svg>
   );
 }

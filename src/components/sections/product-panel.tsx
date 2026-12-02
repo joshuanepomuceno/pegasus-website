@@ -59,7 +59,7 @@ export function ProductPanel({
         <Heading className={`mt-6 font-semibold tracking-tight ${wide ? "text-4xl" : "text-3xl"}`}>
           <Link
             href={product.href}
-            className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-3 focus-visible:after:outline-light-blue"
+            className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-3 focus-visible:after:outline-teal"
           >
             {product.name}
           </Link>

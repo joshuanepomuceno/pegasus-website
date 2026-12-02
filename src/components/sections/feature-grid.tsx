@@ -20,7 +20,7 @@ export function FeatureGrid({
         return (
           <li key={item.title} className={`flex gap-4 border-t py-6 ${dark ? "border-white/15" : "border-border"}`}>
             {Icon ? (
-              <Icon aria-hidden="true" className={`mt-1 size-5 shrink-0 ${dark ? "text-light-blue" : "text-blue"}`} />
+              <Icon aria-hidden="true" className={`mt-1 size-5 shrink-0 ${dark ? "text-teal" : "text-teal-700"}`} />
             ) : null}
             <div>
               <h3 className={`text-lg font-semibold ${dark ? "text-white" : "text-ink"}`}>{item.title}</h3>

@@ -20,7 +20,7 @@ type Status = "idle" | "submitting" | "success" | "error";
 const fieldOrder: ContactField[] = ["name", "email", "organization", "interest", "message", "privacyAcknowledged"];
 
 const inputClass =
-  "mt-2 block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-400 transition-colors duration-150 focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/30";
+  "mt-2 block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-400 transition-colors duration-150 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/30";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -253,11 +253,11 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
             required
             aria-invalid={errors.privacyAcknowledged ? true : undefined}
             aria-describedby={describe("privacyAcknowledged")}
-            className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-blue"
+            className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-teal-700"
           />
           <label htmlFor="privacyAcknowledged" className="text-sm leading-relaxed text-ink">
             I have read the{" "}
-            <Link href="/privacy" className="font-medium text-blue underline underline-offset-4" target="_blank">
+            <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-4" target="_blank">
               privacy notice
             </Link>{" "}
             and understand how my inquiry will be handled.
@@ -270,7 +270,7 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue px-6 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-700 px-6 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : null}
           {submitting ? "Sending…" : "Send message"}

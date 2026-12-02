@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-type Tone = "white" | "surface" | "navy";
+type Tone = "white" | "surface" | "charcoal";
 
 const tones: Record<Tone, string> = {
   white: "bg-white",
   surface: "bg-surface",
-  navy: "on-dark bg-navy text-white",
+  charcoal: "on-dark bg-charcoal text-white",
 };
 
 export function Section({
