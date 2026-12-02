@@ -31,7 +31,7 @@ export function RepAvatar({ rep, size = 96 }: { rep: SalesRep; size?: number }) 
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-blue font-semibold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-teal-700 font-semibold text-white"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {rep.firstName[0]}
@@ -40,11 +40,11 @@ export function RepAvatar({ rep, size = 96 }: { rep: SalesRep; size?: number }) 
   );
 }
 
-/** Navy profile band: who the customer just met, and one-tap ways to reach them. */
+/** Charcoal profile band: who the customer just met, and one-tap ways to reach them. */
 export function RepProfile({ rep }: { rep: SalesRep }) {
   const name = `${rep.firstName} ${rep.lastName}`;
   return (
-    <header className="on-dark relative overflow-hidden bg-navy text-white">
+    <header className="on-dark relative overflow-hidden bg-charcoal text-white">
       <div className="container-page relative py-10 md:py-14">
         <div className="mx-auto max-w-2xl">
           <div className="flex items-center gap-5">
@@ -61,7 +61,7 @@ export function RepProfile({ rep }: { rep: SalesRep }) {
           {rep.note ? <p className="mt-6 text-lead text-slate-200">{rep.note}</p> : null}
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="/connect/vcard" className={`${action} bg-white text-navy hover:bg-slate-100`}>
+            <a href="/connect/vcard" className={`${action} bg-white text-charcoal hover:bg-slate-100`}>
               <Download aria-hidden="true" className="size-4" />
               Save contact
             </a>

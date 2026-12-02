@@ -149,7 +149,7 @@ export function ContactForm({
       ) : null}
 
       {repName ? (
-        <p className="rounded-lg border border-blue/20 bg-blue/5 px-4 py-3 text-sm text-ink">
+        <p className="rounded-lg border border-teal-700/20 bg-teal-700/5 px-4 py-3 text-sm text-ink">
           Your message goes to <span className="font-semibold">{repName}</span> and the Pegasus sales team.
         </p>
       ) : null}

@@ -30,7 +30,7 @@ export function ShareLinkButtons({ url, name }: { url: string; name: string }) {
 
   return (
     <div className="flex flex-wrap gap-3">
-      <button type="button" onClick={copy} className={`${button} bg-blue text-white hover:bg-blue-700`}>
+      <button type="button" onClick={copy} className={`${button} bg-teal-700 text-white hover:bg-teal-800`}>
         {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
         {copied ? "Link copied" : "Copy link"}
       </button>

@@ -21,7 +21,7 @@ function LinkNotValid() {
   return (
     <section aria-labelledby="connect-invalid" className="container-page py-20 md:py-28">
       <div className="max-w-xl">
-        <LinkIcon aria-hidden="true" className="size-8 text-blue" />
+        <LinkIcon aria-hidden="true" className="size-8 text-teal-700" />
         <h1 id="connect-invalid" className="mt-4 text-h2 font-semibold text-ink">
           This link has expired or is no longer active.
         </h1>
@@ -43,11 +43,11 @@ function LinkNotValid() {
 function FormNotOpen({ email, firstName }: { email: string; firstName: string }) {
   return (
     <div className="rounded-[var(--radius-card)] border border-border bg-surface p-6">
-      <Clock aria-hidden="true" className="size-6 text-blue" />
+      <Clock aria-hidden="true" className="size-6 text-teal-700" />
       <p className="mt-3 font-semibold text-ink">Online inquiries are not open yet.</p>
       <p className="mt-2 leading-relaxed text-muted">
         In the meantime, email {firstName} directly at{" "}
-        <a className="font-medium text-blue underline underline-offset-4" href={`mailto:${email}`}>
+        <a className="font-medium text-teal-700 underline underline-offset-4" href={`mailto:${email}`}>
           {email}
         </a>
         .
@@ -68,7 +68,7 @@ async function ConnectContent() {
       <RepProfile rep={rep} />
       <section aria-labelledby="connect-cta" className="container-page py-12 md:py-16">
         <div className="mx-auto max-w-2xl">
-          <p className="text-sm font-semibold tracking-wide text-blue uppercase">Next step</p>
+          <p className="text-sm font-semibold tracking-wide text-teal-700 uppercase">Next step</p>
           <h2 id="connect-cta" className="mt-2 text-h2 font-semibold text-ink">
             {rep.cta.headline}
           </h2>
@@ -92,7 +92,7 @@ async function ConnectContent() {
 
 function ConnectLoading() {
   return (
-    <div aria-busy="true" aria-label="Loading" className="bg-navy">
+    <div aria-busy="true" aria-label="Loading" className="bg-charcoal">
       <div className="container-page py-14">
         <div className="mx-auto flex max-w-2xl items-center gap-5">
           <span className="size-24 animate-pulse rounded-full bg-white/10" />
