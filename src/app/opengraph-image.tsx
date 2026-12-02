@@ -7,8 +7,8 @@ export const alt = `${company.displayName} — ${company.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const iconData = await readFile(join(process.cwd(), "public/brand/pegasus-icon-on-dark.png"), "base64");
-const iconSrc = `data:image/png;base64,${iconData}`;
+const iconData = await readFile(join(process.cwd(), "public/brand/pegasus-mark-on-dark.svg"), "base64");
+const iconSrc = `data:image/svg+xml;base64,${iconData}`;
 
 export default function OpengraphImage() {
   const [first, ...rest] = company.displayName.split(" ");

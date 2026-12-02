@@ -153,7 +153,7 @@ export function HeroBlueprint({ className = "" }: { className?: string }) {
       </text>
 
       {/* The Pegasus mark, set on the construction lines */}
-      <image className="m-rise d2" href="/brand/pegasus-icon-on-dark.png" x="70" y="30" width="420" height="287" />
+      <image className="m-rise d2" href="/brand/pegasus-mark-on-dark.svg" x="70" y="30" width="420" height="287" />
 
       {/* Bus line from the wing to each product */}
       <g fill="none" stroke="#14B8A6" strokeWidth="1.5" strokeOpacity="0.7">
@@ -186,7 +186,7 @@ export function WingLines({ className = "" }: { className?: string }) {
       <g fill="none" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5">
         <circle cx="110" cy="300" r="200" strokeDasharray="4 6" />
       </g>
-      <image className="m-rise d1" href="/brand/pegasus-icon-on-dark.png" x="20" y="40" width="370" height="253" opacity="0.9" />
+      <image className="m-rise d1" href="/brand/pegasus-mark-on-dark.svg" x="20" y="40" width="370" height="253" opacity="0.9" />
     </svg>
   );
 }

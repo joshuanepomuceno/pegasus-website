@@ -1,14 +1,22 @@
 import Image from "next/image";
 import { company } from "@/content/company";
-import pegasusIcon from "../../../public/brand/pegasus-icon.png";
-import pegasusIconOnDark from "../../../public/brand/pegasus-icon-on-dark.png";
 
 /**
- * Approved Pegasus mark (winged horse in charcoal, teal and slate).
- * Source files live in public/brand/. The on-dark version swaps charcoal for white.
+ * Approved Pegasus mark (winged horse in charcoal, teal and slate), as vector SVG.
+ * public/brand/pegasus-mark-on-dark.svg swaps charcoal for white on dark backgrounds.
  */
 export function LogoMark({ dark = false, className = "h-9 w-auto" }: { dark?: boolean; className?: string }) {
-  return <Image src={dark ? pegasusIconOnDark : pegasusIcon} alt="" className={className} loading={dark ? "lazy" : "eager"} />;
+  return (
+    <Image
+      src={dark ? "/brand/pegasus-mark-on-dark.svg" : "/brand/pegasus-mark.svg"}
+      alt=""
+      width={382}
+      height={261}
+      unoptimized
+      className={className}
+      loading={dark ? "lazy" : "eager"}
+    />
+  );
 }
 
 export function Logo({ dark = false }: { dark?: boolean }) {
