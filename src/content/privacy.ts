@@ -11,6 +11,10 @@
  *     (no forms, no non-essential cookies or analytics) instead of a policy.
  *   - The contact form stays disabled regardless of environment variables.
  *
+ * Sales rep links: inquiries sent from a rep's /connect page are attributed
+ * to that rep through a 24-hour first-party cookie (rep id, link source and
+ * expiry only) and routed to the rep. The approved notice must cover this.
+ *
  * To publish: have counsel approve the text, fill in `approvedNotice`,
  * set `approved: true`, and record the effective date.
  */

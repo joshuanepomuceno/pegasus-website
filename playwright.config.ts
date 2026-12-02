@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3200);
+export const E2E_SALES_SECRET = "e2e-only-sales-link-secret-0123456789";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -19,5 +20,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    // Test-only secret so the sales rep link flow can be exercised.
+    env: { SALES_LINK_SECRET: E2E_SALES_SECRET },
   },
 });

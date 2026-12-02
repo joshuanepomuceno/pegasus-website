@@ -32,7 +32,16 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function ContactForm({ initialInterest }: { initialInterest?: Interest }) {
+export function ContactForm({
+  initialInterest,
+  repName,
+  submitLabel = "Send message",
+}: {
+  initialInterest?: Interest;
+  /** Set on a sales rep's /connect page: the inquiry is tagged to this rep. */
+  repName?: string;
+  submitLabel?: string;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -112,7 +121,9 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           Thank you — your message has been sent.
         </h2>
         <p className="mt-3 text-muted">
-          We have received your inquiry and will reply to the email address you provided.
+          {repName
+            ? `${repName} has received your inquiry and will reply to the email address you provided.`
+            : "We have received your inquiry and will reply to the email address you provided."}
         </p>
       </div>
     );
@@ -135,6 +146,12 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <p>{formError}</p>
         </div>
+      ) : null}
+
+      {repName ? (
+        <p className="rounded-lg border border-blue/20 bg-blue/5 px-4 py-3 text-sm text-ink">
+          Your message goes to <span className="font-semibold">{repName}</span> and the Pegasus sales team.
+        </p>
       ) : null}
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -273,7 +290,7 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-700 px-6 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : null}
-          {submitting ? "Sending…" : "Send message"}
+          {submitting ? "Sending…" : submitLabel}
         </button>
         <p aria-live="polite" className="sr-only">
           {submitting ? "Sending your message." : ""}
