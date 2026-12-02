@@ -34,7 +34,7 @@ export const company = {
   legalNameVerified: false,
   tagline: "Technology built with purpose.",
   description:
-    "Pegasus builds business software for small and medium enterprises — content management, project management, HR, and accounting and CRM — and tailors each base application to the way a client works.",
+    "Pegasus builds business software for small and medium enterprises — content management, project management, HR, and accounting and CRM — and tailors each base application to the way a client works, including custom modules and on-site setup.",
   footerDescription:
     "Business software for small and medium enterprises, tailored to how each organization works. Built in the Philippines.",
   mission:

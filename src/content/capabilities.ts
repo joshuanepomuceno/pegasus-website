@@ -33,23 +33,36 @@ export const capabilities = [
 /** How a Pegasus base application becomes the right fit for a client. */
 export const approachSteps = [
   { title: "Discover", body: "Understand how your organization works today: your processes, people and pain points." },
-  { title: "Configure", body: "Set up the base application around your structure, roles and data." },
-  { title: "Tailor", body: "Adapt workflows, fields, reports and integrations to the needs the base does not cover." },
+  { title: "Configure", body: "Set up the base application around your structure, roles and data, on-site where needed." },
+  { title: "Tailor", body: "Adapt workflows and reports, and build custom modules for needs the base does not cover." },
   { title: "Evolve", body: "Keep improving the fit as your organization and requirements grow." },
 ] as const;
 
 /** What tailoring can cover, shown on each business product page. */
 export const tailoringAreas = [
-  { title: "Your workflows", body: "Approval steps, statuses and rules shaped around how your team already works." },
-  { title: "Your data", body: "Fields, records and reports that reflect the information your organization tracks." },
-  { title: "Your systems", body: "Connections to the tools you already rely on, where it makes sense." },
+  {
+    title: "Your workflows and data",
+    body: "Approval steps, statuses, fields and reports shaped around how your team already works.",
+  },
+  {
+    title: "Custom modules",
+    body: "New modules built for requirements specific to your organization that the base application does not cover.",
+  },
+  {
+    title: "Your systems",
+    body: "Connections to the tools you already rely on, where it makes sense.",
+  },
+  {
+    title: "On-site setup",
+    body: "Installation, configuration and handover carried out at your offices, working alongside your team.",
+  },
 ] as const;
 
 export const engagementAreas = [
   {
     key: "product",
     title: "Tailored Pegasus applications",
-    body: "Starting from a Pegasus base application and fitting it to your workflows, data and reporting needs.",
+    body: "Starting from a Pegasus base application, fitting it to your workflows and data, and building custom modules where you need them.",
   },
   {
     key: "automation",
@@ -63,8 +76,8 @@ export const engagementAreas = [
   },
   {
     key: "implementation",
-    title: "Implementation support",
-    body: "Helping organizations plan, configure and adopt software in a way that fits how they work.",
+    title: "On-site setup and implementation",
+    body: "Setting up and configuring applications at your offices, and helping your team adopt them.",
   },
 ] as const;
 

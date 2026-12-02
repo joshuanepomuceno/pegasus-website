@@ -27,8 +27,8 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 max-w-xl text-lead text-slate-300">
               We build business software for small and medium enterprises: content management, project
-              management, HR, and accounting and CRM. Each starts from a Pegasus base application and is tailored to
-              the way your organization works.
+              management, HR, and accounting and CRM. Each starts from a Pegasus base application, tailored to the way
+              your organization works, with custom modules and on-site setup where needed.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/products" variant="light" arrow>

@@ -20,7 +20,7 @@ export default function SolutionsPage() {
     <>
       <PageHeader
         title="Practical technology for evolving organizations."
-        lead="Our base applications cover the essentials. We then tailor them, and connect and extend them where needed, so the software fits the way your organization works."
+        lead="Our base applications cover the essentials. We then tailor them, build custom modules and set them up on-site where needed, so the software fits the way your organization works."
       >
         <div className="mt-8">
           <ButtonLink href="/contact?interest=solutions" variant="light" arrow>

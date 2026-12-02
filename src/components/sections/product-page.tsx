@@ -102,10 +102,10 @@ export function ProductPage({ product }: { product: Product }) {
             id="tailoring-title"
             layout="split"
             title="Tailored to your organization."
-            lead={`${product.name} is a base application. We start from it and fit it to how your organization works, instead of asking you to change the way you work.`}
+            lead={`${product.name} is a base application. We fit it to how your organization works, from configuration to custom modules and on-site setup, instead of asking you to change the way you work.`}
           />
           <div className="mt-10">
-            <FeatureGrid items={[...tailoringAreas]} columns={3} />
+            <FeatureGrid items={[...tailoringAreas]} />
           </div>
         </Section>
       ) : null}
