@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Download, Mail, MessageCircle, Phone } from "lucide-react";
 import type { SalesRep } from "@/content/sales-reps";
 import { company } from "@/content/company";
+import { repPhotoUrl } from "@/lib/sales";
 
 function telHref(phone: string) {
   return `tel:${phone.replace(/[^+0-9]/g, "")}`;
@@ -15,10 +16,13 @@ const action =
   "flex min-h-12 flex-1 basis-[calc(50%-0.5rem)] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[0.9375rem] font-semibold transition-colors duration-200 motion-reduce:transition-none";
 
 export function RepAvatar({ rep, size = 96 }: { rep: SalesRep; size?: number }) {
-  if (rep.photo) {
+  const photo = repPhotoUrl(rep);
+  if (photo) {
     return (
       <Image
-        src={rep.photo}
+        src={photo}
+        // Uploaded photos are already resized to 400×400 and carry a version in their address.
+        unoptimized={photo.startsWith("/sales-photo/")}
         alt=""
         width={size}
         height={size}

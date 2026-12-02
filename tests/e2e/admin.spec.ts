@@ -32,7 +32,7 @@ test.describe("sales admin (signed in)", () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/sales$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales rep statistics");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales reps");
     const row = page.getByRole("row", { name: new RegExp(repName) });
     await expect(row.getByRole("link", { name: /My card/ })).toHaveAttribute("href", /\/card\//);
     await page.getByRole("link", { name: "7 days" }).click();
@@ -48,7 +48,7 @@ test.describe("sales admin (signed in)", () => {
 
   test("counts a QR scan (needs E2E_REDIS_URL)", async ({ page, browser, baseURL }) => {
     test.skip(!process.env.E2E_REDIS_URL, "set E2E_REDIS_URL to a disposable Redis to run");
-    const qrCell = () => page.getByRole("row", { name: new RegExp(repName) }).getByRole("cell").nth(1);
+    const qrCell = () => page.getByRole("row", { name: new RegExp(repName) }).getByRole("cell").nth(2);
     await page.goto("/admin/sales?days=7");
     const before = Number((await qrCell().textContent())?.split("·")[0]);
 

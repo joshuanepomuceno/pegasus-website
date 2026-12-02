@@ -3,6 +3,11 @@ import type { Interest } from "../lib/validation";
 /**
  * Sales reps reachable through tap/scan links (`/r/<token>` → `/connect`).
  *
+ * WHEN REDIS IS CONNECTED (REDIS_URL), reps are managed on /admin/sales and
+ * stored in Redis; this file is only used once, to fill Redis the first
+ * time. Edit reps on the admin page instead. The steps below apply only
+ * to sites running without Redis.
+ *
  * TO ADD A REP
  *   1. Optional: add a square photo (about 400×400 px, under 100 KB) to
  *      public/sales/<id>.jpg — it is also embedded in the downloaded vCard.
@@ -33,6 +38,8 @@ export type SalesRep = {
   title: string;
   /** Path under /public, e.g. "/sales/juan-delacruz.jpg". Omit to show initials. */
   photo?: string;
+  /** Set by the admin editor when a photo is uploaded to Redis. Don't set by hand. */
+  photoVersion?: number;
   /** International format, e.g. "+63 917 123 4567". */
   workPhone?: string;
   mobilePhone?: string;

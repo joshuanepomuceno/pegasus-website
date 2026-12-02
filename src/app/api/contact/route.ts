@@ -2,6 +2,7 @@ import { NextResponse, after, type NextRequest } from "next/server";
 import { getContactConfig, handleContactSubmission } from "@/lib/contact";
 import { getRateLimiter } from "@/lib/rate-limit";
 import { recordSalesEvent } from "@/lib/sales-stats";
+import { listReps } from "@/lib/sales-repo";
 import { SALES_COOKIE, getSalesSecret, readSession, repFullName, viaLabels } from "@/lib/sales";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -30,7 +31,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Rep attribution comes only from the signed cookie set by /r/<token>.
-  const session = readSession(request.cookies.get(SALES_COOKIE)?.value, getSalesSecret());
+  const cookie = request.cookies.get(SALES_COOKIE)?.value;
+  const session = cookie ? readSession(cookie, getSalesSecret(), (await listReps()).reps) : null;
 
   const result = await handleContactSubmission(payload, {
     config: getContactConfig(),

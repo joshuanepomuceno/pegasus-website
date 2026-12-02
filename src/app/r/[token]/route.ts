@@ -2,6 +2,7 @@ import { NextResponse, after, type NextRequest } from "next/server";
 import { SALES_COOKIE, SESSION_SECONDS, createSessionValue, findRepByLinkToken, getSalesSecret } from "@/lib/sales";
 import { parseVia } from "@/lib/sales-tokens";
 import { recordSalesEvent, scanEvent } from "@/lib/sales-stats";
+import { listReps } from "@/lib/sales-repo";
 
 /**
  * The address held by a rep's QR code / NFC tag. Verifies the token, starts a
@@ -11,7 +12,7 @@ import { recordSalesEvent, scanEvent } from "@/lib/sales-stats";
 export async function GET(request: NextRequest, ctx: RouteContext<"/r/[token]">) {
   const { token } = await ctx.params;
   const secret = getSalesSecret();
-  const rep = secret ? findRepByLinkToken(token, secret) : null;
+  const rep = secret ? findRepByLinkToken(token, secret, (await listReps()).reps) : null;
 
   const response = NextResponse.redirect(new URL("/connect", request.url), 303);
   response.headers.set("Cache-Control", "no-store");

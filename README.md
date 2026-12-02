@@ -121,7 +121,9 @@ These routes are excluded from robots.txt and send `noindex` and `no-referrer` h
 
 **Setup:** generate `SALES_LINK_SECRET` (see `.env.example`) and set it in Vercel and in `.env.local`. Set `NEXT_PUBLIC_SITE_URL` to the production domain in `.env.local` before printing links.
 
-**Add a rep:** follow the steps at the top of `src/content/sales-reps.ts`. Optionally add a photo to `public/sales/`, then add an entry and deploy. Run `npm run sales:links` and send the rep their **My card** link.
+**Manage reps on `/admin/sales` (with Redis).** The admin page has **Add rep** and **Edit** for each rep. From there you can change details, the call to action and where inquiries go; upload a photo (cropped and resized to 400×400 on the device and stored in Redis); switch a rep on or off; **Issue a new link** for a lost phone or card; and delete a rep. Changes go live immediately, with no redeploy, and appear under "Recent changes". Reps are stored in Redis (`sales:reps`). The first time, Redis is filled from `src/content/sales-reps.ts`, and after that the file is not used. Every save is checked against the same rules as the file, and each action checks the admin password again.
+
+**Add a rep without Redis:** follow the steps at the top of `src/content/sales-reps.ts`. Optionally add a photo to `public/sales/`, then add an entry and deploy. Run `npm run sales:links` and send the rep their **My card** link.
 
 **Revoke a lost or leaked link:** increase the rep's `linkVersion` and deploy. To disable a rep, set `active: false`. Rotating `SALES_LINK_SECRET` revokes every rep's links at once.
 

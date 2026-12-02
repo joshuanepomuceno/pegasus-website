@@ -1,5 +1,8 @@
 /**
- * Prints every active sales rep's links.
+ * Prints every active sales rep's links from src/content/sales-reps.ts.
+ *
+ * With Redis connected, reps are managed on /admin/sales, which also shows
+ * each rep's links — use that instead; this script only sees the file.
  *
  *   npm run sales:links
  *

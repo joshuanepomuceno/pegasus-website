@@ -21,7 +21,7 @@ export const SESSION_SECONDS = 24 * 60 * 60;
 
 const phone = z.string().trim().regex(/^\+[0-9 ()-]{7,24}$/, "use international format, e.g. +63 917 123 4567");
 
-const repSchema = z.object({
+export const repSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase letters, numbers and hyphens only").max(60),
   linkVersion: z.number().int().min(1),
   active: z.boolean(),
@@ -29,6 +29,7 @@ const repSchema = z.object({
   lastName: z.string().trim().min(1).max(60),
   title: z.string().trim().min(1).max(80),
   photo: z.string().regex(/^\/sales\/[a-z0-9._-]+\.(jpe?g|png)$/i, "must be /sales/<file>.jpg or .png").optional(),
+  photoVersion: z.number().int().min(1).optional(),
   workPhone: phone.optional(),
   mobilePhone: phone.optional(),
   workEmail: z.email(),
@@ -43,7 +44,7 @@ const repSchema = z.object({
   notifyEmail: z.email().nullable(),
 });
 
-/** Validates the rep list. Throws (failing the build) on a bad entry or a duplicate id. */
+/** Validates the rep list in src/content/sales-reps.ts. Throws (failing the build) on a bad entry or a duplicate id. */
 export function validateReps(reps: SalesRep[]): SalesRep[] {
   const seen = new Set<string>();
   reps.forEach((rep, index) => {
@@ -58,7 +59,8 @@ export function validateReps(reps: SalesRep[]): SalesRep[] {
   return reps;
 }
 
-const reps = validateReps(salesReps);
+/** Reps from src/content/sales-reps.ts. Use getReps() (src/lib/sales-repo.ts) to read the live list. */
+export const fileReps = validateReps(salesReps);
 
 /** Returns the signing secret, or null when the feature is not configured. */
 export function getSalesSecret(env: NodeJS.ProcessEnv = process.env): string | null {
@@ -70,11 +72,11 @@ export function repFullName(rep: Pick<SalesRep, "firstName" | "lastName">): stri
   return `${rep.firstName} ${rep.lastName}`;
 }
 
-export function findRepByLinkToken(token: string, secret: string, list: SalesRep[] = reps): SalesRep | null {
+export function findRepByLinkToken(token: string, secret: string, list: SalesRep[]): SalesRep | null {
   return list.find((rep) => rep.active && safeEqual(token, deriveLinkToken(secret, rep.id, rep.linkVersion))) ?? null;
 }
 
-export function findRepByCardToken(token: string, secret: string, list: SalesRep[] = reps): SalesRep | null {
+export function findRepByCardToken(token: string, secret: string, list: SalesRep[]): SalesRep | null {
   return list.find((rep) => rep.active && safeEqual(token, deriveCardToken(secret, rep.id, rep.linkVersion))) ?? null;
 }
 
@@ -93,8 +95,8 @@ export type SalesSession = { rep: SalesRep; via: Via };
 export function readSession(
   value: string | undefined,
   secret: string | null,
+  list: SalesRep[],
   now: number = Date.now(),
-  list: SalesRep[] = reps,
 ): SalesSession | null {
   if (!value || !secret) return null;
   const parts = value.split(".");
@@ -109,6 +111,12 @@ export function readSession(
   const rep = list.find((r) => r.id === repId);
   if (!rep || !rep.active || rep.linkVersion !== version) return null;
   return { rep, via };
+}
+
+/** Photo address: an uploaded photo (served from Redis) or a file under /public. */
+export function repPhotoUrl(rep: Pick<SalesRep, "id" | "photo" | "photoVersion">): string | undefined {
+  if (rep.photoVersion) return `/sales-photo/${rep.id}?v=${rep.photoVersion}`;
+  return rep.photo;
 }
 
 export const viaLabels: Record<Via, string> = { qr: "QR code", nfc: "NFC tap", link: "shared link" };

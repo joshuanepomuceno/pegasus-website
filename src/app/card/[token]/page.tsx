@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { company } from "@/content/company";
 import { findRepByCardToken, getSalesSecret, repFullName, repLinks } from "@/lib/sales";
 import { getSiteUrl } from "@/lib/site";
+import { listReps } from "@/lib/sales-repo";
 import { RepAvatar } from "@/components/sales/rep-profile";
 import { ShareLinkButtons } from "@/components/sales/copy-link-button";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 async function MyCard({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const secret = getSalesSecret();
-  const rep = secret ? findRepByCardToken(token, secret) : null;
+  const rep = secret ? findRepByCardToken(token, secret, (await listReps()).reps) : null;
   if (!rep || !secret) notFound();
 
   const links = repLinks(rep, secret, getSiteUrl());

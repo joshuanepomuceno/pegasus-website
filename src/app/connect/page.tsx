@@ -11,6 +11,7 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { RepProfile } from "@/components/sales/rep-profile";
 import { parseInterestParam } from "@/lib/validation";
 import { recordSalesEvent } from "@/lib/sales-stats";
+import { listReps } from "@/lib/sales-repo";
 
 export const metadata: Metadata = {
   title: "Connect with Pegasus",
@@ -60,7 +61,7 @@ function FormNotOpen({ email, firstName }: { email: string; firstName: string })
 async function ConnectContent() {
   // Session expiry is checked against the current time, so render per request.
   await connection();
-  const session = readSession((await cookies()).get(SALES_COOKIE)?.value, getSalesSecret());
+  const session = readSession((await cookies()).get(SALES_COOKIE)?.value, getSalesSecret(), (await listReps()).reps);
   if (!session) return <LinkNotValid />;
 
   const { rep } = session;

@@ -80,24 +80,24 @@ describe("session cookie", () => {
   const value = createSessionValue(rep, "qr", secret, now);
 
   it("round-trips the rep and source", () => {
-    expect(readSession(value, secret, now, list)).toMatchObject({ rep: { id: rep.id }, via: "qr" });
+    expect(readSession(value, secret, list, now)).toMatchObject({ rep: { id: rep.id }, via: "qr" });
   });
   it("expires after 24 hours", () => {
-    expect(readSession(value, secret, now + 24 * 3600 * 1000 - 1000, list)).not.toBeNull();
-    expect(readSession(value, secret, now + 24 * 3600 * 1000, list)).toBeNull();
+    expect(readSession(value, secret, list, now + 24 * 3600 * 1000 - 1000)).not.toBeNull();
+    expect(readSession(value, secret, list, now + 24 * 3600 * 1000)).toBeNull();
   });
   it("rejects tampering", () => {
     const parts = value.split(".");
-    expect(readSession([ "other-rep", ...parts.slice(1)].join("."), secret, now, [...list, { ...rep, id: "other-rep" }])).toBeNull();
-    expect(readSession([...parts.slice(0, 2), "nfc", ...parts.slice(3)].join("."), secret, now, list)).toBeNull();
-    expect(readSession(value, `${secret}x`, now, list)).toBeNull();
-    expect(readSession("garbage", secret, now, list)).toBeNull();
-    expect(readSession(undefined, secret, now, list)).toBeNull();
-    expect(readSession(value, null, now, list)).toBeNull();
+    expect(readSession([ "other-rep", ...parts.slice(1)].join("."), secret, [...list, { ...rep, id: "other-rep" }], now)).toBeNull();
+    expect(readSession([...parts.slice(0, 2), "nfc", ...parts.slice(3)].join("."), secret, list, now)).toBeNull();
+    expect(readSession(value, `${secret}x`, list, now)).toBeNull();
+    expect(readSession("garbage", secret, list, now)).toBeNull();
+    expect(readSession(undefined, secret, list, now)).toBeNull();
+    expect(readSession(value, null, list, now)).toBeNull();
   });
   it("ends when the rep's link is revoked or the rep is disabled", () => {
-    expect(readSession(value, secret, now, [{ ...rep, linkVersion: 2 }])).toBeNull();
-    expect(readSession(value, secret, now, [{ ...rep, active: false }])).toBeNull();
+    expect(readSession(value, secret, [{ ...rep, linkVersion: 2 }], now)).toBeNull();
+    expect(readSession(value, secret, [{ ...rep, active: false }], now)).toBeNull();
   });
 });
 
