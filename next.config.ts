@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       { source: "/card/:path*", headers: privateHeaders },
       { source: "/connect/:path*", headers: privateHeaders },
       { source: "/connect", headers: privateHeaders },
+      { source: "/admin/:path*", headers: privateHeaders },
+      { source: "/admin", headers: privateHeaders },
     ];
     // Belt-and-braces: never let Vercel preview deployments be indexed.
     if (process.env.VERCEL_ENV === "preview") {

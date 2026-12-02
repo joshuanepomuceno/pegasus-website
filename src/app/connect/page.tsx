@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { Clock, LinkIcon } from "lucide-react";
 import { company } from "@/content/company";
 import { isContactFormEnabled } from "@/lib/contact";
@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { ContactForm } from "@/components/contact/contact-form";
 import { RepProfile } from "@/components/sales/rep-profile";
 import { parseInterestParam } from "@/lib/validation";
+import { recordSalesEvent } from "@/lib/sales-stats";
 
 export const metadata: Metadata = {
   title: "Connect with Pegasus",
@@ -63,6 +64,7 @@ async function ConnectContent() {
   if (!session) return <LinkNotValid />;
 
   const { rep } = session;
+  after(() => recordSalesEvent(rep.id, "view"));
   return (
     <>
       <RepProfile rep={rep} />

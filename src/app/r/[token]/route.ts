@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { SALES_COOKIE, SESSION_SECONDS, createSessionValue, findRepByLinkToken, getSalesSecret } from "@/lib/sales";
 import { parseVia } from "@/lib/sales-tokens";
+import { recordSalesEvent, scanEvent } from "@/lib/sales-stats";
 
 /**
  * The address held by a rep's QR code / NFC tag. Verifies the token, starts a
@@ -22,7 +23,9 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/r/[token]">)
     return response;
   }
 
-  response.cookies.set(SALES_COOKIE, createSessionValue(rep, parseVia(request.nextUrl.searchParams.get("via")), secret), {
+  const via = parseVia(request.nextUrl.searchParams.get("via"));
+  after(() => recordSalesEvent(rep.id, scanEvent(via)));
+  response.cookies.set(SALES_COOKIE, createSessionValue(rep, via, secret), {
     httpOnly: true,
     secure: request.nextUrl.protocol === "https:",
     sameSite: "lax",

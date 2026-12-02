@@ -1,11 +1,14 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { getRedis, getRedisUrl } from "@/lib/redis";
 
 /**
  * Rate limiting suitable for serverless deployment.
  *
- * - If UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, a shared
- *   fixed-window counter in Upstash Redis is used (consistent across instances).
+ * - If REDIS_URL is set (the Redis store connected in Vercel), a shared
+ *   fixed-window counter in that Redis is used (consistent across instances).
+ * - Else, if UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (or Vercel's
+ *   KV_REST_API_URL / KV_REST_API_TOKEN) are set, Upstash's REST API is used.
  * - Otherwise an in-memory limiter is used. On serverless platforms this is
  *   best-effort only (per warm instance); configure Upstash for production.
  *
@@ -76,11 +79,50 @@ function createUpstashRateLimiter(url: string, token: string): RateLimiter {
   };
 }
 
+/** Minimal Redis surface the limiter needs; satisfied by the node-redis client. */
+export type RedisCounterStore = {
+  multi(): {
+    incr(key: string): unknown;
+    expire(key: string, seconds: number, mode: "NX"): unknown;
+    ttl(key: string): unknown;
+    exec(): Promise<unknown[]>;
+  };
+};
+
+export function createRedisRateLimiter(
+  getStore: () => Promise<RedisCounterStore | null>,
+  max: number = RATE_LIMIT.max,
+  windowSeconds: number = RATE_LIMIT.windowSeconds,
+): RateLimiter {
+  return async (identifier) => {
+    const store = await getStore();
+    if (!store) throw new Error("Rate limit store unavailable");
+    const key = `ratelimit:contact:${hashIdentifier(identifier)}`;
+    const tx = store.multi();
+    tx.incr(key);
+    tx.expire(key, windowSeconds, "NX");
+    tx.ttl(key);
+    const [countRaw, , ttlRaw] = await tx.exec();
+    const count = Number(countRaw ?? 0);
+    const ttl = Number(ttlRaw ?? windowSeconds);
+    return {
+      allowed: count <= max,
+      remaining: Math.max(0, max - count),
+      retryAfterSeconds: count <= max ? 0 : Math.max(1, ttl),
+    };
+  };
+}
+
 let memoryLimiter: RateLimiter | undefined;
+let redisLimiter: RateLimiter | undefined;
 
 export function getRateLimiter(): RateLimiter {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (getRedisUrl()) {
+    redisLimiter ??= createRedisRateLimiter(getRedis as () => Promise<RedisCounterStore | null>);
+    return redisLimiter;
+  }
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   if (url && token) return createUpstashRateLimiter(url, token);
   memoryLimiter ??= createMemoryRateLimiter();
   return memoryLimiter;

@@ -82,7 +82,9 @@ See `.env.example`. Never commit real values.
 | `CONTACT_FORM_ENABLED` | Master switch for the inquiry form |
 | `CONTACT_FROM_EMAIL` / `CONTACT_TO_EMAIL` | Verified sender address; monitored inbox(es) |
 | `EMAIL_API_KEY` | Resend API key (server-only) |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Shared rate limiting (recommended in production) |
+| `REDIS_URL` | Redis store connected in Vercel → Storage. Used for shared rate limiting and sales rep statistics. |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Alternative rate-limit store, used only when `REDIS_URL` is unset |
+| `SALES_ADMIN_PASSWORD` | Password for `/admin/sales` (12+ characters, any username). Unset = page off. |
 | `SALES_LINK_SECRET` | Signs sales rep links and the attribution cookie (server-only, 32+ characters). Unset = rep links disabled. |
 
 The values are read at build time for the static pages, so **redeploy after changing them**.
@@ -122,6 +124,10 @@ These routes are excluded from robots.txt and send `noindex` and `no-referrer` h
 **Add a rep:** follow the steps at the top of `src/content/sales-reps.ts`. Optionally add a photo to `public/sales/`, then add an entry and deploy. Run `npm run sales:links` and send the rep their **My card** link.
 
 **Revoke a lost or leaked link:** increase the rep's `linkVersion` and deploy. To disable a rep, set `active: false`. Rotating `SALES_LINK_SECRET` revokes every rep's links at once.
+
+**Statistics (`/admin/sales`):** with `REDIS_URL` and `SALES_ADMIN_PASSWORD` set, the site counts per rep, per day (Philippine time): scans (QR, NFC, link), page views, contacts saved and inquiries sent. It stores counts only, never customer details, and keeps them for 400 days. The page has a 7/30/90-day view and links to each rep's **My card**, so you don't need to run `npm run sales:links`. It uses HTTP Basic sign-in through `src/proxy.ts`, and the page checks the password again. If Redis is down, visits and inquiries still work; the statistics just skip, and the contact form returns 503 while its rate limiter is unavailable.
+
+To test against a real Redis locally, run `redis-server` and then `REDIS_TEST_URL=redis://localhost:6379/15 npm test` and `E2E_REDIS_URL=redis://localhost:6379/14 npm run test:e2e`. These commands empty the database numbers they use.
 
 The inquiry form on `/connect` follows the same launch gates as `/contact`. Until it opens, the page offers the rep's email instead. The approved privacy notice must mention rep attribution (see `src/content/privacy.ts`).
 

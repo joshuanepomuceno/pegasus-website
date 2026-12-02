@@ -1,7 +1,8 @@
-import { type NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { company } from "@/content/company";
 import { SALES_COOKIE, getSalesSecret, readSession } from "@/lib/sales";
 import { getSiteUrl } from "@/lib/site";
+import { recordSalesEvent } from "@/lib/sales-stats";
 import { buildVCard, vcardFileName, type VCardPhoto } from "@/lib/vcard";
 
 const MAX_PHOTO_BYTES = 256 * 1024;
@@ -31,6 +32,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { rep } = session;
+  after(() => recordSalesEvent(rep.id, "vcard"));
   const vcard = buildVCard(rep, {
     organization: company.displayName,
     website: getSiteUrl(),

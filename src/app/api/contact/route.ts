@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { getContactConfig, handleContactSubmission } from "@/lib/contact";
 import { getRateLimiter } from "@/lib/rate-limit";
+import { recordSalesEvent } from "@/lib/sales-stats";
 import { SALES_COOKIE, getSalesSecret, readSession, repFullName, viaLabels } from "@/lib/sales";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -44,6 +45,11 @@ export async function POST(request: NextRequest) {
         }
       : null,
   });
+
+  if (session && result.delivered) {
+    const repId = session.rep.id;
+    after(() => recordSalesEvent(repId, "inquiry"));
+  }
 
   return NextResponse.json(result.body, {
     status: result.status,

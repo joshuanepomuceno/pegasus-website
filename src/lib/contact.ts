@@ -125,6 +125,8 @@ export type SubmissionResult = {
     | { ok: true }
     | { ok: false; error: string; fieldErrors?: FieldErrors };
   headers?: Record<string, string>;
+  /** True only when an inquiry was actually handed to the email provider. */
+  delivered?: boolean;
 };
 
 export async function handleContactSubmission(
@@ -188,5 +190,5 @@ export async function handleContactSubmission(
     };
   }
 
-  return { status: 200, body: { ok: true } };
+  return { status: 200, body: { ok: true }, delivered: true };
 }
