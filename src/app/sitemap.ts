@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { productList } from "@/content/products";
 import { getSiteUrl } from "@/lib/site";
 
-const routes = ["/", "/about", "/products", "/products/tarapickle", "/products/hephaestus", "/solutions", "/contact", "/privacy"];
+const routes = ["/", "/about", "/products", ...productList.map((p) => p.href), "/solutions", "/contact", "/privacy"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();

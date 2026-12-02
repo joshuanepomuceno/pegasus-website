@@ -36,7 +36,7 @@ export const company = {
   description:
     "Pegasus is a product-driven Philippine technology venture combining modern software engineering, intelligent automation and practical industry knowledge to build software that solves meaningful problems.",
   footerDescription:
-    "A product-driven technology venture building software for sports communities and workplace operations. Built in the Philippines.",
+    "A product-driven technology venture building software for sports communities and business operations. Built in the Philippines.",
   mission:
     "To empower businesses and communities through accessible, intelligent and scalable technology that simplifies operations and creates sustainable value.",
   vision:
@@ -98,16 +98,11 @@ export const mainNavigation: NavItem[] = [
     label: "Products",
     href: "/products",
     children: [
-      {
-        label: "TaraPickle",
-        href: "/products/tarapickle",
-        description: "Sports technology for the pickleball community",
-      },
-      {
-        label: "Pegasus Hephaestus",
-        href: "/products/hephaestus",
-        description: "HRIS initiative for Philippine organizations",
-      },
+      { label: "TaraPickle", href: "/products/tarapickle", description: "Sports technology for the pickleball community" },
+      { label: "Pegasus Olympus", href: "/products/olympus", description: "Content management system" },
+      { label: "Pegasus Ares", href: "/products/ares", description: "Project management" },
+      { label: "Pegasus Hephaestus", href: "/products/hephaestus", description: "HR information system" },
+      { label: "Pegasus Hermes", href: "/products/hermes", description: "Accounting and CRM" },
     ],
   },
   { label: "Solutions", href: "/solutions" },

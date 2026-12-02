@@ -1,8 +1,19 @@
+import type { ComponentType } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { Product } from "@/content/products";
+import { productList, type Product } from "@/content/products";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CourtPlan, LeaveCalendar, type Motion } from "./drawings";
+import { ContentEditor, SalesLedger, TaskBoard } from "./product-drawings";
+import type { DrawingProps } from "./drawing-types";
+
+const drawings: Record<Product["slug"], ComponentType<DrawingProps>> = {
+  tarapickle: CourtPlan,
+  olympus: ContentEditor,
+  ares: TaskBoard,
+  hephaestus: LeaveCalendar,
+  hermes: SalesLedger,
+};
 
 export function ProductDrawing({
   product,
@@ -13,44 +24,80 @@ export function ProductDrawing({
   className?: string;
   motion?: Motion;
 }) {
-  return product.slug === "tarapickle" ? (
-    <CourtPlan className={className} motion={motion} />
-  ) : (
-    <LeaveCalendar className={className} motion={motion} />
-  );
+  const Drawing = drawings[product.slug];
+  return <Drawing className={className} motion={motion} />;
 }
 
-/** A product as a full colour field with a drawing from its own world. */
-export function ProductPanel({ product, headingLevel = 3 }: { product: Product; headingLevel?: 2 | 3 }) {
+/**
+ * A product as a full colour field with a drawing from its own world.
+ * `wide` lays text and drawing side by side on large screens.
+ */
+export function ProductPanel({
+  product,
+  headingLevel = 3,
+  wide = false,
+}: {
+  product: Product;
+  headingLevel?: 2 | 3;
+  wide?: boolean;
+}) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article
-      className="on-dark group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 text-white transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8"
+      className={`on-dark group relative h-full overflow-hidden rounded-2xl p-6 text-white transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8 ${
+        wide ? "grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12 lg:p-10" : "flex flex-col"
+      }`}
       style={{ backgroundColor: product.accent.deep }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-medium" style={{ color: product.accent.secondary }}>
-          {product.category}
-        </p>
-        <StatusBadge status={product.status} dark />
+      <div className={wide ? "" : "flex flex-1 flex-col"}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-medium" style={{ color: product.accent.secondary }}>
+            {product.category}
+          </p>
+          <StatusBadge status={product.status} dark />
+        </div>
+        <Heading className={`mt-6 font-semibold tracking-tight ${wide ? "text-4xl" : "text-3xl"}`}>
+          <Link
+            href={product.href}
+            className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-3 focus-visible:after:outline-light-blue"
+          >
+            {product.name}
+          </Link>
+        </Heading>
+        <p className="mt-1 text-lg font-medium text-slate-200">{product.tagline}</p>
+        <p className="mt-3 max-w-md leading-relaxed text-slate-300">{product.summary}</p>
+        {wide ? (
+          <p className="mt-8 inline-flex items-center gap-2 font-semibold" aria-hidden="true">
+            {product.cardCta}
+            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
+          </p>
+        ) : null}
       </div>
-      <Heading className="mt-6 text-3xl font-semibold tracking-tight">
-        <Link
-          href={product.href}
-          className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-3 focus-visible:after:outline-light-blue"
-        >
-          {product.name}
-        </Link>
-      </Heading>
-      <p className="mt-1 text-lg font-medium text-slate-200">{product.tagline}</p>
-      <p className="mt-3 max-w-md leading-relaxed text-slate-300">{product.summary}</p>
-      <div className="mt-8 flex flex-1 items-end">
+      <div className={wide ? "" : "mt-8 flex flex-1 items-end"}>
         <ProductDrawing product={product} className="w-full" />
       </div>
-      <p className="mt-6 inline-flex items-center gap-2 font-semibold" aria-hidden="true">
-        {product.cardCta}
-        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
-      </p>
+      {wide ? null : (
+        <p className="mt-6 inline-flex items-center gap-2 font-semibold" aria-hidden="true">
+          {product.cardCta}
+          <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
+        </p>
+      )}
     </article>
+  );
+}
+
+/** TaraPickle as a wide panel, then the Pegasus business products in pairs. */
+export function ProductPortfolio({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
+  return (
+    <ul className="grid gap-6 md:grid-cols-2">
+      {productList.map((product) => {
+        const wide = product.slug === "tarapickle";
+        return (
+          <li key={product.slug} className={wide ? "md:col-span-2" : ""}>
+            <ProductPanel product={product} headingLevel={headingLevel} wide={wide} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

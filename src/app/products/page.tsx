@@ -1,14 +1,13 @@
-import { productList } from "@/content/products";
 import { pageMetadata } from "@/lib/metadata";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
-import { ProductPanel } from "@/components/sections/product-panel";
+import { ProductPortfolio } from "@/components/sections/product-panel";
 import { CtaBanner } from "@/components/sections/cta-banner";
 
 export const metadata = pageMetadata({
   title: "Products",
   description:
-    "The Pegasus product portfolio: TaraPickle for the pickleball community and Pegasus Hephaestus for HR operations.",
+    "The Pegasus product portfolio: TaraPickle for the pickleball community, and Pegasus Olympus, Ares, Hephaestus and Hermes for business operations.",
   path: "/products",
 });
 
@@ -23,15 +22,9 @@ export default function ProductsPage() {
         <h2 id="portfolio-title" className="sr-only">
           Product portfolio
         </h2>
-        <ul className="grid gap-6 md:grid-cols-2">
-          {productList.map((product) => (
-            <li key={product.slug}>
-              <ProductPanel product={product} />
-            </li>
-          ))}
-        </ul>
+        <ProductPortfolio />
         <p className="mt-8 max-w-3xl text-sm text-muted">
-          Both products are in development. We will share availability details when they are confirmed — in the
+          All of our products are in development. We will share availability details when they are confirmed — in the
           meantime, we welcome inquiries from people and organizations who would like to follow along.
         </p>
       </Section>

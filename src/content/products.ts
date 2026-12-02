@@ -14,7 +14,7 @@ export const productStatusLabels: Record<ProductStatus, string> = {
   available: "Available",
 };
 
-export type ProductSlug = "tarapickle" | "hephaestus";
+export type ProductSlug = "tarapickle" | "olympus" | "ares" | "hephaestus" | "hermes";
 
 export type Capability = { title: string; body: string };
 
@@ -38,7 +38,8 @@ export type Product = {
   cardCta: string;
   /**
    * Product accent. TaraPickle keeps its existing product palette.
-   * Hephaestus identity is not finalized — its accent is provisional.
+   * The Pegasus business products (Olympus, Ares, Hephaestus, Hermes) have
+   * no finalized identity yet — their accents are provisional.
    */
   accent: { primary: string; secondary: string; deep: string; provisional: boolean };
   page: {
@@ -145,6 +146,108 @@ export const products: Record<ProductSlug, Product> = {
       ],
     },
   },
+  olympus: {
+    slug: "olympus",
+    name: "Pegasus Olympus",
+    tagline: "Content, managed with clarity.",
+    summary:
+      "A content management system initiative designed to help organizations create, organize and publish digital content.",
+    status: "initiative",
+    category: "Content management",
+    href: "/products/olympus",
+    inquiryHref: "/contact?interest=olympus",
+    inquiryLabel: "Inquire about Olympus",
+    cardCta: "Discover Olympus",
+    accent: { primary: "#4F46E5", secondary: "#C7D2FE", deep: "#211E4E", provisional: true },
+    page: {
+      title: "Pegasus Olympus — Content management system",
+      description:
+        "Pegasus Olympus is a content management system initiative designed to help organizations create, organize and publish digital content.",
+      h1: "Publish with confidence.",
+      intro:
+        "Pegasus Olympus is a content management system initiative designed to help organizations create, organize and publish digital content from one place.",
+      capabilitiesHeading: "Potential capability areas",
+      capabilitiesNote:
+        "Olympus is in development. These are capability areas under consideration, not a list of available features.",
+      capabilities: [
+        { title: "Structured content", body: "Content models that keep pages, articles and other content consistent." },
+        { title: "Editorial workflow", body: "Drafts, reviews and approvals before anything goes live." },
+        { title: "Media library", body: "A central place to organize images, documents and other files." },
+        { title: "Roles and permissions", body: "Control over who can create, edit and publish." },
+        { title: "Publishing and delivery", body: "Deliver content to websites and applications." },
+      ],
+      audienceHeading: "Built for the people behind the content",
+      audiences: [
+        {
+          title: "Content teams",
+          body: "Write, review and publish without waiting on a developer for every change.",
+          points: ["Editorial workflow", "Consistent content structure"],
+        },
+        {
+          title: "Developers",
+          body: "Work with well-structured content instead of hard-coded pages.",
+          points: ["Structured content models", "Content delivery for sites and apps"],
+        },
+        {
+          title: "Growing organizations",
+          body: "Keep content organized as the number of pages, people and channels grows.",
+          points: ["Roles and permissions", "A shared media library"],
+        },
+      ],
+      notes: ["Pegasus Olympus is a product initiative. It is not yet available for purchase or sign-up."],
+    },
+  },
+  ares: {
+    slug: "ares",
+    name: "Pegasus Ares",
+    tagline: "Keep every project moving.",
+    summary:
+      "A project management initiative designed to help teams plan work, track progress and deliver together.",
+    status: "initiative",
+    category: "Project management",
+    href: "/products/ares",
+    inquiryHref: "/contact?interest=ares",
+    inquiryLabel: "Inquire about Ares",
+    cardCta: "Discover Ares",
+    accent: { primary: "#B91C1C", secondary: "#FECACA", deep: "#3F1518", provisional: true },
+    page: {
+      title: "Pegasus Ares — Project management",
+      description:
+        "Pegasus Ares is a project management initiative designed to help teams plan work, track progress and deliver together.",
+      h1: "Plan the work. Track the progress.",
+      intro:
+        "Pegasus Ares is a project management initiative designed to help teams plan work, see progress at a glance and deliver together.",
+      capabilitiesHeading: "Potential capability areas",
+      capabilitiesNote:
+        "Ares is in development. These are capability areas under consideration, not a list of available features.",
+      capabilities: [
+        { title: "Projects and tasks", body: "Break work into projects and tasks with owners and due dates." },
+        { title: "Boards and timelines", body: "See work as a board or on a timeline, whichever fits the team." },
+        { title: "Team workload", body: "Understand who is working on what, and where capacity is stretched." },
+        { title: "Collaboration", body: "Comments and files kept with the work they relate to." },
+        { title: "Progress reporting", body: "A clear view of status for teams and stakeholders." },
+      ],
+      audienceHeading: "Built for teams that deliver",
+      audiences: [
+        {
+          title: "Project managers",
+          body: "Plan, assign and follow up without chasing updates across chats and spreadsheets.",
+          points: ["Projects, tasks and owners", "Timelines and status"],
+        },
+        {
+          title: "Teams",
+          body: "Know what to work on next and where everything stands.",
+          points: ["Boards for day-to-day work", "Comments and files in context"],
+        },
+        {
+          title: "Leadership",
+          body: "See progress across projects without asking for a separate report.",
+          points: ["Progress reporting", "Workload visibility"],
+        },
+      ],
+      notes: ["Pegasus Ares is a product initiative. It is not yet available for purchase or sign-up."],
+    },
+  },
   hephaestus: {
     slug: "hephaestus",
     name: "Pegasus Hephaestus",
@@ -213,6 +316,66 @@ export const products: Record<ProductSlug, Product> = {
       ],
     },
   },
+  hermes: {
+    slug: "hermes",
+    name: "Pegasus Hermes",
+    tagline: "Finances and customers, connected.",
+    summary:
+      "An accounting and CRM initiative designed to bring customer relationships and everyday financial records together.",
+    status: "initiative",
+    category: "Accounting and CRM",
+    href: "/products/hermes",
+    inquiryHref: "/contact?interest=hermes",
+    inquiryLabel: "Inquire about Hermes",
+    cardCta: "Discover Hermes",
+    accent: { primary: "#0F766E", secondary: "#99F6E4", deep: "#0E3433", provisional: true },
+    page: {
+      title: "Pegasus Hermes — Accounting and CRM",
+      description:
+        "Pegasus Hermes is an accounting and CRM initiative designed to bring customer relationships and everyday financial records together.",
+      h1: "Customers and finances, in one place.",
+      intro:
+        "Pegasus Hermes is an accounting and customer relationship management initiative designed to connect the people you sell to with the records that follow.",
+      capabilitiesHeading: "Potential capability areas",
+      capabilitiesNote:
+        "Hermes is in development. These are capability areas under consideration, not a list of available features. Tax and statutory compliance will only be described once tested and validated.",
+      capabilities: [
+        { title: "Contacts and accounts", body: "A shared record of customers, companies and their history." },
+        { title: "Sales pipeline", body: "Track opportunities from first conversation to closed deal." },
+        { title: "Quotes and invoices", body: "Prepare quotes and invoices from the same customer record." },
+        { title: "Bookkeeping workflows", body: "Workflows that help keep everyday financial records organized." },
+        { title: "Reporting", body: "Sales and financial reports that show how the business is doing." },
+      ],
+      audienceHeading: "Built for growing businesses",
+      audiences: [
+        {
+          title: "Business owners",
+          body: "See customers, sales and finances together instead of in separate tools.",
+          points: ["One customer record", "Clear reporting"],
+        },
+        {
+          title: "Sales teams",
+          body: "Keep track of every opportunity and every follow-up.",
+          points: ["Contacts and accounts", "Sales pipeline"],
+        },
+        {
+          title: "Finance teams",
+          body: "Start from the customer record when it is time to quote and invoice.",
+          points: ["Quotes and invoices", "Bookkeeping workflows"],
+        },
+      ],
+      notes: ["Pegasus Hermes is a product initiative. It is not yet available for purchase or sign-up."],
+    },
+  },
 };
 
-export const productList: Product[] = [products.tarapickle, products.hephaestus];
+export const productList: Product[] = [
+  products.tarapickle,
+  products.olympus,
+  products.ares,
+  products.hephaestus,
+  products.hermes,
+];
+
+/** Pegasus business software, shown together after TaraPickle. */
+export const businessProducts: Product[] = productList.filter((p) => p.slug !== "tarapickle");

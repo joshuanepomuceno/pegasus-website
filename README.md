@@ -38,7 +38,7 @@ Playwright uses the Chromium installed by `npx playwright install chromium` (CI)
 
 ```text
 src/
-  app/                    Routes: /, /about, /products, /products/{tarapickle,hephaestus},
+  app/                    Routes: /, /about, /products, /products/{tarapickle,olympus,ares,hephaestus,hermes},
                           /solutions, /contact, /privacy, /api/contact,
                           plus sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg and not-found.tsx
   components/
@@ -126,7 +126,7 @@ These are tracked internally and are not shown as placeholder content on the sit
 - [ ] Approved logo and palette (the current mark is a placeholder; the Hephaestus accent is provisional)
 - [ ] Actual domain and monitored contact inbox
 - [ ] Approved service offerings on `/solutions`, plus employment/IP conflict safeguards
-- [ ] Current TaraPickle and Hephaestus status; real product screenshots (current previews are labelled illustrations)
+- [ ] Current status of every product (TaraPickle, Olympus, Ares, Hephaestus, Hermes); provisional accents for the Pegasus business products; real product screenshots (current previews are labelled illustrations)
 - [ ] Leadership publication consent
 - [ ] Privacy notice: controller, contact, retention and rights, reviewed under the Data Privacy Act of 2012 (RA 10173)
 - [ ] Optional `/terms` (`featureFlags.showTerms`; the page is not built yet)

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { company } from "@/content/company";
-import { productList } from "@/content/products";
 import { approachSteps, capabilities } from "@/content/capabilities";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { HeroBlueprint } from "@/components/sections/drawings";
-import { ProductPanel } from "@/components/sections/product-panel";
+import { ProductPortfolio } from "@/components/sections/product-panel";
 import { FeatureGrid } from "@/components/sections/feature-grid";
 import { Route } from "@/components/sections/route";
 import { CtaBanner } from "@/components/sections/cta-banner";
@@ -57,13 +56,9 @@ export default function HomePage() {
           title="Software for real-world challenges."
           lead="From sports communities to workplace operations, we focus on practical solutions designed around the people who use them."
         />
-        <ul className="mt-12 grid gap-6 md:grid-cols-2">
-          {productList.map((product) => (
-            <li key={product.slug}>
-              <ProductPanel product={product} />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-12">
+          <ProductPortfolio />
+        </div>
       </Section>
 
       {/* Capabilities */}

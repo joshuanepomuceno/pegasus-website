@@ -4,7 +4,10 @@ import { z } from "zod";
 
 export const interestOptions = [
   { value: "tarapickle", label: "TaraPickle" },
-  { value: "hephaestus", label: "Pegasus Hephaestus" },
+  { value: "olympus", label: "Pegasus Olympus (CMS)" },
+  { value: "ares", label: "Pegasus Ares (project management)" },
+  { value: "hephaestus", label: "Pegasus Hephaestus (HR)" },
+  { value: "hermes", label: "Pegasus Hermes (accounting and CRM)" },
   { value: "partnership", label: "Partnership" },
   { value: "solutions", label: "Solutions / software engagement" },
   { value: "general", label: "General inquiry" },

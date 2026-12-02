@@ -49,9 +49,10 @@ export default function AboutPage() {
           </div>
           <div className="space-y-5 text-lead text-muted lg:col-span-7">
             <p>
-              Pegasus builds, owns and commercializes its own software products. Our initial initiatives span sports
-              technology and enterprise HR software: two very different domains connected by the same goal, which is
-              to reduce friction for the people doing the work.
+              Pegasus builds, owns and commercializes its own software products. Our initiatives span sports
+              technology and business software for content, projects, people, and accounting and customer
+              relationships. These are different domains connected by the same goal: reduce friction for the people
+              doing the work.
             </p>
             <p>
               Owning our products means we think about the long term: how software will be maintained, how it will
