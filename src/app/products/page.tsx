@@ -2,7 +2,7 @@ import { productList } from "@/content/products";
 import { pageMetadata } from "@/lib/metadata";
 import { PageHeader } from "@/components/ui/page-header";
 import { Section } from "@/components/ui/section";
-import { ProductCard } from "@/components/sections/product-card";
+import { ProductPanel } from "@/components/sections/product-panel";
 import { CtaBanner } from "@/components/sections/cta-banner";
 
 export const metadata = pageMetadata({
@@ -16,7 +16,6 @@ export default function ProductsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Products"
         title="Products built around real people."
         lead="Pegasus builds and owns its products. Each has its own identity and focus, developed with the same engineering approach."
       />
@@ -27,7 +26,7 @@ export default function ProductsPage() {
         <ul className="grid gap-6 md:grid-cols-2">
           {productList.map((product) => (
             <li key={product.slug}>
-              <ProductCard product={product} />
+              <ProductPanel product={product} />
             </li>
           ))}
         </ul>

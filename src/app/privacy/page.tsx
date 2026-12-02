@@ -39,7 +39,6 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Privacy"
         title={notice ? "Privacy notice" : "Privacy"}
         lead={
           notice

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button-link";
-import { Eyebrow } from "@/components/ui/section";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -11,7 +10,7 @@ export default function NotFound() {
   return (
     <section aria-labelledby="nf-title" className="container-page py-24 md:py-32">
       <div className="max-w-xl">
-        <Eyebrow>404</Eyebrow>
+        <p className="text-sm font-semibold text-blue">Error 404</p>
         <h1 id="nf-title" className="mt-3 text-h1 font-semibold text-ink">
           We couldn’t find that page.
         </h1>

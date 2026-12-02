@@ -28,34 +28,47 @@ export function Section({
   );
 }
 
-export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={`text-xs font-semibold uppercase tracking-[0.14em] text-blue ${className}`}>{children}</p>
-  );
-}
-
+/**
+ * Section heading. "split" puts the title on the left and the lead on the
+ * right on wide screens, so the heading uses the full width.
+ */
 export function SectionHeading({
   id,
-  eyebrow,
   title,
   lead,
-  align = "left",
+  layout = "stack",
   dark = false,
+  action,
 }: {
   id: string;
-  eyebrow?: string;
   title: string;
   lead?: string;
-  align?: "left" | "center";
+  layout?: "stack" | "split";
   dark?: boolean;
+  action?: ReactNode;
 }) {
+  const leadEl = lead ? <p className={`text-lead ${dark ? "text-slate-300" : "text-muted"}`}>{lead}</p> : null;
+  const titleEl = (
+    <h2 id={id} className={`text-h2 font-semibold text-balance ${dark ? "text-white" : "text-ink"}`}>
+      {title}
+    </h2>
+  );
+  if (layout === "split") {
+    return (
+      <div className="grid gap-5 lg:grid-cols-12 lg:items-start lg:gap-12">
+        <div className="lg:col-span-6">{titleEl}</div>
+        <div className="lg:col-span-6">
+          {leadEl}
+          {action ? <div className="mt-6">{action}</div> : null}
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className={`max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}>
-      {eyebrow ? <Eyebrow className={dark ? "text-light-blue" : ""}>{eyebrow}</Eyebrow> : null}
-      <h2 id={id} className={`mt-3 text-h2 font-semibold ${dark ? "text-white" : "text-ink"}`}>
-        {title}
-      </h2>
-      {lead ? <p className={`mt-4 text-lead ${dark ? "text-slate-300" : "text-muted"}`}>{lead}</p> : null}
+    <div className="max-w-2xl">
+      {titleEl}
+      {leadEl ? <div className="mt-4">{leadEl}</div> : null}
+      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }

@@ -2,35 +2,33 @@ import type { LucideIcon } from "lucide-react";
 
 export type Feature = { title: string; body: string; icon?: LucideIcon };
 
+/** Items as ruled rows: a fine top rule, title, then body. No boxes. */
 export function FeatureGrid({
   items,
-  columns = 4,
-  numbered = false,
+  columns = 2,
+  dark = false,
 }: {
   items: Feature[];
-  columns?: 2 | 3 | 4;
-  numbered?: boolean;
+  columns?: 1 | 2 | 3;
+  dark?: boolean;
 }) {
-  const cols = { 2: "md:grid-cols-2", 3: "md:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[columns];
-  const List = numbered ? "ol" : "ul";
+  const cols = { 1: "", 2: "md:grid-cols-2", 3: "md:grid-cols-2 lg:grid-cols-3" }[columns];
   return (
-    <List className={`grid gap-4 md:gap-6 ${cols}`}>
-      {items.map((item, index) => {
+    <ul className={`grid gap-x-10 ${cols}`}>
+      {items.map((item) => {
         const Icon = item.icon;
         return (
-          <li key={item.title} className="rounded-[var(--radius-card)] border border-border bg-white p-6">
+          <li key={item.title} className={`flex gap-4 border-t py-6 ${dark ? "border-white/15" : "border-border"}`}>
             {Icon ? (
-              <span className="grid size-10 place-items-center rounded-lg bg-blue/10 text-blue">
-                <Icon aria-hidden="true" className="size-5" />
-              </span>
-            ) : numbered ? (
-              <span className="font-mono text-sm font-medium text-blue">{String(index + 1).padStart(2, "0")}</span>
+              <Icon aria-hidden="true" className={`mt-1 size-5 shrink-0 ${dark ? "text-light-blue" : "text-blue"}`} />
             ) : null}
-            <h3 className="mt-4 text-lg font-semibold text-ink">{item.title}</h3>
-            <p className="mt-2 leading-relaxed text-muted">{item.body}</p>
+            <div>
+              <h3 className={`text-lg font-semibold ${dark ? "text-white" : "text-ink"}`}>{item.title}</h3>
+              <p className={`mt-1.5 leading-relaxed ${dark ? "text-slate-300" : "text-muted"}`}>{item.body}</p>
+            </div>
           </li>
         );
       })}
-    </List>
+    </ul>
   );
 }

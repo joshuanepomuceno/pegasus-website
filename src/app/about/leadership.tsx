@@ -5,7 +5,7 @@ import { Section, SectionHeading } from "@/components/ui/section";
 export function Leadership() {
   return (
     <Section labelledBy="leadership-title">
-      <SectionHeading id="leadership-title" eyebrow="Leadership" title="The team behind Pegasus." />
+      <SectionHeading id="leadership-title" title="The team behind Pegasus." />
       <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {leadership.map((person) => (
           <li key={person.name} className="rounded-[var(--radius-card)] border border-border bg-white p-6">

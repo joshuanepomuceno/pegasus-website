@@ -1,24 +1,30 @@
 import type { ReactNode } from "react";
-import { Eyebrow } from "./section";
 
-export function PageHeader({
-  eyebrow,
-  title,
-  lead,
-  children,
-}: {
-  eyebrow?: string;
-  title: string;
-  lead?: string;
-  children?: ReactNode;
-}) {
+/** Inner-page header: a full-width navy band with drafting-grid detail on the right. */
+export function PageHeader({ title, lead, children }: { title: string; lead?: string; children?: ReactNode }) {
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="container-page py-16 md:py-24">
-        <div className="max-w-3xl">
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <h1 className="mt-3 text-h1 font-semibold text-ink">{title}</h1>
-          {lead ? <p className="mt-5 text-lead text-muted">{lead}</p> : null}
+    <header className="on-dark relative overflow-hidden bg-navy text-white">
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[38%] lg:block"
+        preserveAspectRatio="xMaxYMid slice"
+        viewBox="0 0 480 360"
+      >
+        <defs>
+          <pattern id="ph-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M40 0H0V40" fill="none" stroke="#93C5FD" strokeOpacity="0.14" />
+          </pattern>
+        </defs>
+        <rect width="480" height="360" fill="url(#ph-grid)" />
+        <circle cx="400" cy="360" r="220" fill="none" stroke="#93C5FD" strokeOpacity="0.35" strokeDasharray="4 6" />
+        <path d="M260 360 L410 150 L445 210 L345 360 Z" fill="#1C3A61" />
+        <path d="M360 360 L452 250 L480 300 L480 360 Z" fill="#2563EB" opacity="0.8" />
+      </svg>
+      <div className="container-page relative py-16 md:py-20">
+        <div className="max-w-2xl lg:max-w-[56%]">
+          <h1 className="text-h1 font-semibold text-balance">{title}</h1>
+          {lead ? <p className="mt-5 text-lead text-slate-300">{lead}</p> : null}
           {children}
         </div>
       </div>

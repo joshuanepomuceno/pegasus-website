@@ -50,7 +50,6 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
         title="Start a conversation."
         lead="Tell us what you are building, what your organization needs, or how you would like to collaborate."
       />
@@ -69,14 +68,14 @@ export default function ContactPage() {
             <h2 id="topics-title" className="text-lg font-semibold text-ink">
               What we would like to hear about
             </h2>
-            <ul className="mt-5 grid gap-4">
+            <ul className="mt-5 grid">
               {productList.map((product) => (
-                <li key={product.slug} className="rounded-[var(--radius-card)] border border-border p-5">
+                <li key={product.slug} className="border-t border-border py-5">
                   <p className="font-semibold text-ink">{product.name}</p>
                   <p className="mt-1 text-sm leading-relaxed text-muted">{product.summary}</p>
                 </li>
               ))}
-              <li className="rounded-[var(--radius-card)] border border-border p-5">
+              <li className="border-t border-border py-5">
                 <p className="font-semibold text-ink">Partnerships and engagements</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
                   Collaboration ideas, or a software requirement your organization would like to discuss.

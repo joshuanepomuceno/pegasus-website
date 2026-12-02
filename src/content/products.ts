@@ -30,7 +30,7 @@ export type Product = {
   tagline: string;
   summary: string;
   status: ProductStatus;
-  /** Category shown as an eyebrow, e.g. "Sports technology". */
+  /** Category label, e.g. "Sports technology". */
   category: string;
   href: string;
   inquiryHref: string;
@@ -157,7 +157,7 @@ export const products: Record<ProductSlug, Product> = {
     inquiryHref: "/contact?interest=hephaestus",
     inquiryLabel: "Inquire about Hephaestus",
     cardCta: "Discover Hephaestus",
-    accent: { primary: "#92400E", secondary: "#F59E0B", deep: "#142B49", provisional: true },
+    accent: { primary: "#2563EB", secondary: "#93C5FD", deep: "#142B49", provisional: true },
     page: {
       title: "Pegasus Hephaestus — HRIS for Philippine organizations",
       description:

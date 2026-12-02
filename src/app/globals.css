@@ -82,3 +82,17 @@
     padding-inline: 2rem;
   }
 }
+
+/* Lets the hero drawing run to the right edge of the viewport on wide screens. */
+@utility hero-bleed {
+  @media (width >= 64rem) {
+    margin-right: calc(-1 * max(2rem, (100vw - 75rem) / 2 + 2rem));
+  }
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}

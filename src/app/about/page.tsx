@@ -18,7 +18,6 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="About Pegasus"
         title="Building technology with a long-term perspective."
         lead="Pegasus is a product-focused technology venture founded around a simple idea: practical, well-made software can improve how people work, play and connect."
       />
@@ -27,28 +26,32 @@ export default function AboutPage() {
         <h2 id="mission-title" className="sr-only">
           Mission and vision
         </h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-[var(--radius-card)] border border-border bg-white p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue">Mission</p>
-            <p className="mt-4 text-xl font-medium leading-snug text-ink">{company.mission}</p>
+        <dl className="grid gap-x-12 md:grid-cols-2">
+          <div className="border-t-2 border-blue py-8">
+            <dt className="text-sm font-semibold text-blue">Our mission</dt>
+            <dd className="mt-4 text-2xl font-medium leading-snug tracking-tight text-ink md:text-[1.75rem]">
+              {company.mission}
+            </dd>
           </div>
-          <div className="on-dark rounded-[var(--radius-card)] bg-navy p-8 text-white">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-light-blue">Vision</p>
-            <p className="mt-4 text-xl font-medium leading-snug">{company.vision}</p>
+          <div className="border-t-2 border-navy py-8">
+            <dt className="text-sm font-semibold text-navy">Our vision</dt>
+            <dd className="mt-4 text-2xl font-medium leading-snug tracking-tight text-ink md:text-[1.75rem]">
+              {company.vision}
+            </dd>
           </div>
-        </div>
+        </dl>
       </Section>
 
       <Section tone="surface" labelledBy="model-title">
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <SectionHeading id="model-title" eyebrow="How we work" title="A product-led model." />
+            <SectionHeading id="model-title" title="A product-led model." />
           </div>
           <div className="space-y-5 text-lead text-muted lg:col-span-7">
             <p>
               Pegasus builds, owns and commercializes its own software products. Our initial initiatives span sports
-              technology and enterprise HR software — two very different domains connected by the same goal: reduce
-              friction for the people doing the work.
+              technology and enterprise HR software: two very different domains connected by the same goal, which is
+              to reduce friction for the people doing the work.
             </p>
             <p>
               Owning our products means we think about the long term: how software will be maintained, how it will
@@ -60,21 +63,26 @@ export default function AboutPage() {
       </Section>
 
       <Section labelledBy="values-title">
-        <SectionHeading id="values-title" eyebrow="Values" title="What guides our work." />
-        <div className="mt-12">
-          <FeatureGrid items={[...company.values]} columns={3} />
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionHeading id="values-title" title="What guides our work." />
+          </div>
+          <div className="lg:col-span-8">
+            <FeatureGrid items={[...company.values]} />
+          </div>
         </div>
       </Section>
 
-      <Section tone="surface" labelledBy="principles-title">
+      <Section tone="navy" labelledBy="principles-title">
         <SectionHeading
           id="principles-title"
-          eyebrow="Responsible engineering"
+          layout="split"
+          dark
           title="Principles we build by."
           lead="Modern tools make it possible to move quickly. These principles keep that speed pointed in the right direction."
         />
         <div className="mt-12">
-          <FeatureGrid items={[...engineeringPrinciples]} columns={2} />
+          <FeatureGrid items={[...engineeringPrinciples]} dark />
         </div>
       </Section>
 
