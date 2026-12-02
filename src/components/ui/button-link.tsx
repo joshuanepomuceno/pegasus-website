@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 type Variant = "primary" | "secondary" | "ghost" | "light" | "outline-light";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[0.9375rem] font-semibold transition-colors duration-200 motion-reduce:transition-none";
+  "group/btn inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[0.9375rem] font-semibold transition-colors duration-200 motion-reduce:transition-none";
 
 const variants: Record<Variant, string> = {
   primary: "bg-blue text-white hover:bg-blue-700",
@@ -30,7 +30,7 @@ export function ButtonLink({ variant = "primary", arrow = false, className, chil
   return (
     <Link className={buttonClasses(variant, className)} {...props}>
       {children}
-      {arrow ? <ArrowRight aria-hidden="true" className="size-4 shrink-0" /> : null}
+      {arrow ? <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform duration-200 ease-out group-hover/btn:translate-x-0.5 motion-reduce:transition-none" /> : null}
     </Link>
   );
 }

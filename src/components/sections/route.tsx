@@ -17,19 +17,19 @@ export function Route({
   const cols = steps.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
   return (
     <div>
-      <ol className={`relative grid gap-0 lg:gap-8 ${cols}`}>
+      <ol className={`motion-view relative grid gap-0 lg:gap-8 ${cols}`}>
         {steps.map((step, i) => (
           <li key={step.title} className="relative pb-8 pl-10 lg:pb-0 lg:pl-0 lg:pt-10">
             {/* connector */}
             {i < steps.length - 1 ? (
               <span
                 aria-hidden="true"
-                className={`absolute left-[7px] top-4 h-full w-0.5 lg:left-4 lg:top-[7px] lg:h-0.5 lg:w-[calc(100%+2rem)] ${line}`}
+                className={`m-route d${i + 1} absolute left-[7px] top-4 h-full w-0.5 lg:left-4 lg:top-[7px] lg:h-0.5 lg:w-[calc(100%+2rem)] ${line}`}
               />
             ) : null}
             <span
               aria-hidden="true"
-              className={`absolute left-0 top-1 size-4 rounded-full border-[3px] lg:top-0 ${dot} ${i === 0 ? (dark ? "bg-light-blue" : "bg-blue") : ""}`}
+              className={`m-pop d${i + 1} absolute left-0 top-1 size-4 rounded-full border-[3px] lg:top-0 ${dot} ${i === 0 ? (dark ? "bg-light-blue" : "bg-blue") : ""}`}
             />
             <h3 className={`text-xl font-semibold ${dark ? "text-white" : "text-ink"}`}>{step.title}</h3>
             <p className={`mt-2 leading-relaxed ${dark ? "text-slate-300" : "text-muted"}`}>{step.body}</p>

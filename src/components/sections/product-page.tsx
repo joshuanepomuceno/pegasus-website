@@ -41,7 +41,7 @@ export function ProductPage({ product }: { product: Product }) {
             </div>
           </div>
           <figure>
-            <ProductDrawing product={product} className="w-full" />
+            <ProductDrawing product={product} className="w-full" motion="load" />
             <figcaption className="mt-4 text-sm text-slate-300">Illustrative concept, not a product screenshot</figcaption>
           </figure>
         </div>

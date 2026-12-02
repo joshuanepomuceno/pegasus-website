@@ -96,3 +96,130 @@
     overflow-x: clip;
   }
 }
+
+/*
+ * Motion — subtle, decorative, and only on drawings (never on text, so
+ * content is readable immediately and LCP is not delayed).
+ *   .motion-load  plays once on page load (above-the-fold drawings)
+ *   .motion-view  follows scroll via scroll-driven animations where
+ *                 supported; otherwise drawings are shown complete.
+ * Everything is disabled under prefers-reduced-motion.
+ */
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes m-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes m-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes m-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-rise,
+  .m-pop,
+  .m-grow-x,
+  .m-route {
+    transform-box: fill-box;
+  }
+  .m-pop {
+    transform-origin: center;
+  }
+  .m-grow-x,
+  .m-route {
+    transform-origin: left center;
+  }
+  .m-draw {
+    stroke-dasharray: 1;
+  }
+
+  /* Load-time motion */
+  .motion-load .m-fade {
+    animation: m-fade 700ms ease-out both;
+  }
+  .motion-load .m-rise {
+    animation: m-rise 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .motion-load .m-pop {
+    animation: m-pop 450ms cubic-bezier(0.2, 0.7, 0.2, 1.2) both;
+  }
+  .motion-load .m-grow-x {
+    animation: m-grow-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .motion-load .m-draw {
+    animation: m-draw 600ms ease-in-out both;
+  }
+  .motion-load .d1 { animation-delay: 100ms; }
+  .motion-load .d2 { animation-delay: 200ms; }
+  .motion-load .d3 { animation-delay: 300ms; }
+  .motion-load .d4 { animation-delay: 400ms; }
+  .motion-load .d5 { animation-delay: 500ms; }
+  .motion-load .d6 { animation-delay: 650ms; }
+  .motion-load .d7 { animation-delay: 750ms; }
+  .motion-load .d8 { animation-delay: 900ms; }
+  .motion-load .d9 { animation-delay: 1000ms; }
+
+  /* Scroll-driven motion (progressive enhancement) */
+  @supports (animation-timeline: view()) {
+    .motion-view {
+      view-timeline: --m-view block;
+    }
+    .motion-view :is(.m-fade, .m-rise, .m-pop, .m-grow-x, .m-route, .m-draw) {
+      animation-duration: auto;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+      animation-fill-mode: both;
+      animation-timeline: --m-view;
+      animation-range: entry 10% cover 40%;
+    }
+    .motion-view .m-fade { animation-name: m-fade; }
+    .motion-view .m-rise { animation-name: m-rise; }
+    .motion-view .m-pop { animation-name: m-pop; }
+    .motion-view .m-grow-x { animation-name: m-grow-x; }
+    .motion-view .m-draw { animation-name: m-draw; }
+    .motion-view .m-route { animation-name: m-grow-y; transform-origin: center top; }
+    @media (width >= 64rem) {
+      .motion-view .m-route { animation-name: m-grow-x; transform-origin: left center; }
+    }
+    /* Stagger by shifting each item's range slightly later. */
+    .motion-view .d1 { animation-range: entry 10% cover 34%; }
+    .motion-view .d2 { animation-range: entry 16% cover 38%; }
+    .motion-view .d3 { animation-range: entry 22% cover 42%; }
+    .motion-view .d4 { animation-range: entry 28% cover 46%; }
+    .motion-view .d5 { animation-range: entry 34% cover 50%; }
+    .motion-view .d6 { animation-range: entry 40% cover 52%; }
+  }
+
+  /* Menus fade in when opened (CSS @starting-style; instant where unsupported). */
+  .m-menu:not([hidden]) {
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

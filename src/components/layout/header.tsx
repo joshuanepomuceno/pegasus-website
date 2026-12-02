@@ -76,7 +76,7 @@ function ProductsMenu({ item, pathname }: { item: NavItem; pathname: string }) {
       <div
         id={panelId}
         hidden={!open}
-        className="absolute left-1/2 top-full z-50 mt-2 w-80 -translate-x-1/2 rounded-[var(--radius-card)] border border-border bg-white p-2 shadow-lg shadow-slate-900/5"
+        className="m-menu absolute left-1/2 top-full z-50 mt-2 w-80 -translate-x-1/2 rounded-[var(--radius-card)] border border-border bg-white p-2 shadow-lg shadow-slate-900/5"
       >
         <ul className="grid gap-1">
           {item.children?.map((child) => (
@@ -139,7 +139,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-white shadow-lg shadow-slate-900/5"
+        className="m-menu absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-white shadow-lg shadow-slate-900/5"
       >
         <nav aria-label="Mobile" className="container-page py-4">
           <ul className="grid gap-1">

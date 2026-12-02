@@ -2,13 +2,21 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Product } from "@/content/products";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { CourtPlan, LeaveCalendar } from "./drawings";
+import { CourtPlan, LeaveCalendar, type Motion } from "./drawings";
 
-export function ProductDrawing({ product, className = "" }: { product: Product; className?: string }) {
+export function ProductDrawing({
+  product,
+  className = "",
+  motion = "view",
+}: {
+  product: Product;
+  className?: string;
+  motion?: Motion;
+}) {
   return product.slug === "tarapickle" ? (
-    <CourtPlan className={className} />
+    <CourtPlan className={className} motion={motion} />
   ) : (
-    <LeaveCalendar className={className} />
+    <LeaveCalendar className={className} motion={motion} />
   );
 }
 
@@ -17,7 +25,7 @@ export function ProductPanel({ product, headingLevel = 3 }: { product: Product; 
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article
-      className="on-dark group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 text-white sm:p-8"
+      className="on-dark group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 text-white transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/15 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-8"
       style={{ backgroundColor: product.accent.deep }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
