@@ -37,6 +37,7 @@ export function isContactFormEnabled(): boolean {
 export type EmailMessage = {
   from: string;
   to: string[];
+  cc?: string[];
   replyTo: string;
   subject: string;
   text: string;
@@ -53,6 +54,7 @@ export function createResendSender(apiKey: string): EmailSender {
       body: JSON.stringify({
         from: message.from,
         to: message.to,
+        ...(message.cc && message.cc.length > 0 ? { cc: message.cc } : {}),
         reply_to: message.replyTo,
         subject: message.subject,
         text: message.text,
@@ -71,14 +73,40 @@ function stripLineBreaks(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
-export function buildInquiryEmail(data: ContactData, from: string, to: string[]): EmailMessage {
+/**
+ * Sales rep attribution, taken ONLY from the verified session cookie set by a
+ * rep's tap/scan link — never from the submitted form.
+ */
+export type RepAttribution = {
+  repId: string;
+  repName: string;
+  /** Rep's inbox for tagged inquiries, or null to use the main inbox only. */
+  notifyEmail: string | null;
+  /** How the customer reached the rep's page, e.g. "QR code". */
+  viaLabel: string;
+};
+
+export function buildInquiryEmail(
+  data: ContactData,
+  from: string,
+  to: string[],
+  attribution?: RepAttribution | null,
+): EmailMessage {
   const interestLabel = interestOptions.find((o) => o.value === data.interest)?.label ?? data.interest;
+  const repTag = attribution ? ` · via ${attribution.repName}` : "";
+  // Tagged inquiries go to the rep, with the main sales inbox copied.
+  const recipients = attribution?.notifyEmail
+    ? { to: [attribution.notifyEmail], cc: to.filter((address) => address !== attribution.notifyEmail) }
+    : { to };
   return {
     from,
-    to,
+    ...recipients,
     replyTo: data.email,
-    subject: stripLineBreaks(`[${company.displayName} website] ${interestLabel} inquiry from ${data.name}`).slice(0, 200),
+    subject: stripLineBreaks(`[${company.displayName} website] ${interestLabel} inquiry from ${data.name}${repTag}`).slice(0, 200),
     text: [
+      ...(attribution
+        ? [`Sales rep: ${attribution.repName} (${attribution.repId}) — reached via ${attribution.viaLabel}`, ""]
+        : []),
       `Name: ${data.name}`,
       `Email: ${data.email}`,
       `Organization: ${data.organization || "—"}`,
@@ -101,7 +129,13 @@ export type SubmissionResult = {
 
 export async function handleContactSubmission(
   payload: unknown,
-  ctx: { config: ContactConfig; clientId: string; rateLimit: RateLimiter; send?: EmailSender },
+  ctx: {
+    config: ContactConfig;
+    clientId: string;
+    rateLimit: RateLimiter;
+    send?: EmailSender;
+    attribution?: RepAttribution | null;
+  },
 ): Promise<SubmissionResult> {
   if (!ctx.config.enabled) {
     return {
@@ -145,7 +179,7 @@ export async function handleContactSubmission(
 
   const send = ctx.send ?? createResendSender(ctx.config.apiKey);
   try {
-    await send(buildInquiryEmail(parsed.data, ctx.config.from, ctx.config.to));
+    await send(buildInquiryEmail(parsed.data, ctx.config.from, ctx.config.to, ctx.attribution));
   } catch (error) {
     console.error("[contact] delivery failed:", error instanceof Error ? error.message : "unknown error");
     return {

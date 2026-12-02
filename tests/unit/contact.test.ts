@@ -118,3 +118,38 @@ describe("createMemoryRateLimiter", () => {
     expect((await limiter("a")).allowed).toBe(true);
   });
 });
+
+describe("sales rep attribution", () => {
+  const attribution = { repId: "juan-delacruz", repName: "Juan Dela Cruz", notifyEmail: "juan@example.com", viaLabel: "QR code" };
+
+  it("sends tagged inquiries to the rep and copies the sales inbox", async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    const res = await handleContactSubmission(valid, { config: enabled, clientId: "1", rateLimit: allow, send, attribution });
+    expect(res.status).toBe(200);
+    const message = send.mock.calls[0][0];
+    expect(message.to).toEqual(["juan@example.com"]);
+    expect(message.cc).toEqual(["team@example.com"]);
+    expect(message.subject).toMatch(/via Juan Dela Cruz$/);
+    expect(message.text).toMatch(/^Sales rep: Juan Dela Cruz \(juan-delacruz\) — reached via QR code/);
+  });
+
+  it("tags but keeps the main inbox when the rep has no notify email", async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    await handleContactSubmission(valid, {
+      config: enabled, clientId: "1", rateLimit: allow, send, attribution: { ...attribution, notifyEmail: null },
+    });
+    const message = send.mock.calls[0][0];
+    expect(message.to).toEqual(["team@example.com"]);
+    expect(message.cc).toBeUndefined();
+    expect(message.subject).toMatch(/via Juan Dela Cruz$/);
+  });
+
+  it("ignores any rep field in the submitted form", async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    await handleContactSubmission({ ...valid, rep: "juan-delacruz" }, { config: enabled, clientId: "1", rateLimit: allow, send });
+    const message = send.mock.calls[0][0];
+    expect(message.to).toEqual(["team@example.com"]);
+    expect(message.subject).not.toMatch(/via/);
+    expect(message.text).not.toMatch(/Sales rep/);
+  });
+});

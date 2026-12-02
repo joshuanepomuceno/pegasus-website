@@ -22,7 +22,19 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    const headers = [{ source: "/:path*", headers: securityHeaders }];
+    const privateHeaders = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      // Keeps rep tokens out of the Referer header sent to any other site.
+      { key: "Referrer-Policy", value: "no-referrer" },
+    ];
+    const headers = [
+      { source: "/:path*", headers: securityHeaders },
+      // Sales rep pages are private: never indexed, never leak their tokens.
+      { source: "/r/:path*", headers: privateHeaders },
+      { source: "/card/:path*", headers: privateHeaders },
+      { source: "/connect/:path*", headers: privateHeaders },
+      { source: "/connect", headers: privateHeaders },
+    ];
     // Belt-and-braces: never let Vercel preview deployments be indexed.
     if (process.env.VERCEL_ENV === "preview") {
       headers.push({ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] });

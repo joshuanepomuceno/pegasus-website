@@ -83,6 +83,7 @@ See `.env.example`. Never commit real values.
 | `CONTACT_FROM_EMAIL` / `CONTACT_TO_EMAIL` | Verified sender address; monitored inbox(es) |
 | `EMAIL_API_KEY` | Resend API key (server-only) |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Shared rate limiting (recommended in production) |
+| `SALES_LINK_SECRET` | Signs sales rep links and the attribution cookie (server-only, 32+ characters). Unset = rep links disabled. |
 
 The values are read at build time for the static pages, so **redeploy after changing them**.
 
@@ -103,6 +104,26 @@ When enabled, the form works as follows:
 - **Logging**: only the provider's status code is logged. Message bodies are never logged.
 
 To change provider, replace `createResendSender` in `src/lib/contact.ts`.
+
+## Sales rep links (QR / NFC)
+
+Each sales rep has a private link that customers open by scanning the rep's QR code or tapping an NFC card. No database is used.
+
+**How it works**
+1. `/r/<token>?via=qr|nfc|link` checks the token. It then sets a signed, HttpOnly, 24-hour cookie (`pg_rep`) and redirects to `/connect`, so the token doesn't stay in the address bar.
+2. `/connect` shows the rep's profile, Call / Email / Viber buttons, **Save contact** (`/connect/vcard`), the rep's call to action and the inquiry form. Without a valid session it shows an "expired link" notice.
+3. Inquiries sent within the 24 hours, from `/connect` or `/contact`, are tagged `· via <rep>` with a "Sales rep" line. They go to the rep's `notifyEmail`, with `CONTACT_TO_EMAIL` copied. The rep is read only from the signed cookie, never from the form.
+4. `/card/<token>` is the rep's own **My card** page: a large QR code, Copy/Share link and the NFC link.
+
+These routes are excluded from robots.txt and send `noindex` and `no-referrer` headers. Tokens are HMACs of the rep's id and `linkVersion`, so no secrets are stored in the repository.
+
+**Setup:** generate `SALES_LINK_SECRET` (see `.env.example`) and set it in Vercel and in `.env.local`. Set `NEXT_PUBLIC_SITE_URL` to the production domain in `.env.local` before printing links.
+
+**Add a rep:** follow the steps at the top of `src/content/sales-reps.ts`. Optionally add a photo to `public/sales/`, then add an entry and deploy. Run `npm run sales:links` and send the rep their **My card** link.
+
+**Revoke a lost or leaked link:** increase the rep's `linkVersion` and deploy. To disable a rep, set `active: false`. Rotating `SALES_LINK_SECRET` revokes every rep's links at once.
+
+The inquiry form on `/connect` follows the same launch gates as `/contact`. Until it opens, the page offers the rep's email instead. The approved privacy notice must mention rep attribution (see `src/content/privacy.ts`).
 
 ## Deployment (Vercel and Cloudflare)
 

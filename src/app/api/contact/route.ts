@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getContactConfig, handleContactSubmission } from "@/lib/contact";
 import { getRateLimiter } from "@/lib/rate-limit";
+import { SALES_COOKIE, getSalesSecret, readSession, repFullName, viaLabels } from "@/lib/sales";
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -27,10 +28,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
 
+  // Rep attribution comes only from the signed cookie set by /r/<token>.
+  const session = readSession(request.cookies.get(SALES_COOKIE)?.value, getSalesSecret());
+
   const result = await handleContactSubmission(payload, {
     config: getContactConfig(),
     clientId: clientIdentifier(request),
     rateLimit: getRateLimiter(),
+    attribution: session
+      ? {
+          repId: session.rep.id,
+          repName: repFullName(session.rep),
+          notifyEmail: session.rep.notifyEmail,
+          viaLabel: viaLabels[session.via],
+        }
+      : null,
   });
 
   return NextResponse.json(result.body, {
