@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      {/* Hero: navy field, title in the quiet corner, blueprint bleeding to the edge */}
-      <section aria-labelledby="hero-title" className="on-dark overflow-hidden bg-navy text-white">
+      {/* Hero: charcoal field, title in the quiet corner, blueprint bleeding to the edge */}
+      <section aria-labelledby="hero-title" className="on-dark overflow-hidden bg-charcoal text-white">
         <div className="container-page grid gap-10 pt-14 md:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:pt-24">
           <div className="lg:pb-24">
-            <p className="text-sm font-semibold tracking-[0.08em] text-light-blue">PHILIPPINE TECHNOLOGY VENTURE</p>
+            <p className="text-sm font-semibold tracking-[0.08em] text-teal">PHILIPPINE TECHNOLOGY VENTURE</p>
             <h1 id="hero-title" className="mt-4 text-display font-semibold text-balance">
               {company.tagline}
             </h1>
@@ -78,7 +78,7 @@ export default function HomePage() {
       </Section>
 
       {/* Approach */}
-      <Section tone="navy" labelledBy="approach-title">
+      <Section tone="charcoal" labelledBy="approach-title">
         <SectionHeading
           id="approach-title"
           layout="split"

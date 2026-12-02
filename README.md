@@ -7,7 +7,7 @@ The corporate website MVP for Pegasus Systems Corp., built from the *Pegasus Sys
 ## Stack
 
 - Next.js 16 (App Router, Cache Components, Partial Prefetching). Pages are prerendered as static content.
-- TypeScript (strict), Tailwind CSS v4, Geist font (self-hosted through the `geist` package)
+- TypeScript (strict), Tailwind CSS v4, Plus Jakarta Sans (self-hosted by `next/font/google` at build time) and Geist Mono
 - Zod for validation (shared by the client and the server), Lucide icons
 - Vitest and Testing Library for unit and component tests; Playwright and axe-core for end-to-end and accessibility tests
 - Built for Vercel. No database or CMS.
@@ -40,9 +40,9 @@ Playwright uses the Chromium installed by `npx playwright install chromium` (CI)
 src/
   app/                    Routes: /, /about, /products, /products/{tarapickle,olympus,ares,hephaestus,hermes},
                           /solutions, /contact, /privacy, /api/contact,
-                          plus sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg and not-found.tsx
+                          plus sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg, favicon.ico, apple-icon.png and not-found.tsx
   components/
-    layout/               Header (accessible dropdown and mobile menu), footer, placeholder logo
+    layout/               Header (accessible dropdown and mobile menu), footer, logo
     sections/             Hero visual, product cards and pages, feature grids, CTA banner
     contact/              Contact form (client component)
     ui/                   Buttons, sections, badges, page header
@@ -69,7 +69,7 @@ All public copy and switches live in `src/content/`. Common tasks:
 - **Publish a contact email or social profiles**: add only verified values to `publicEmail` and `socialLinks`. When they are empty, nothing is rendered.
 - **Change product status**: edit `status` in `products.ts` (`initiative`, `early-access` or `available`). Never add pricing, release dates, customer counts or app store links that have not been confirmed.
 - **Show leadership**: get consent from each person, verify their role, then set `featureFlags.showLeadership: true`.
-- **Replace the logo**: the wing mark is a placeholder. Replace `LogoMark` in `components/layout/logo.tsx`, `src/app/icon.svg` and `public/brand/`.
+- **Update the logo**: the mark is vector SVG in `public/brand/` (`pegasus-mark.svg`, plus `pegasus-mark-on-dark.svg` with white in place of charcoal), traced from the supplied PNGs kept alongside it. `src/app/icon.svg` is a copy of the mark; regenerate `src/app/favicon.ico` and `src/app/apple-icon.png` from it if the mark changes.
 
 ## Environment variables
 
@@ -144,7 +144,7 @@ These are tracked internally and are not shown as placeholder content on the sit
 
 - [ ] Registered legal name and SEC/BIR status (`legalNameVerified`)
 - [ ] Pegasus Systems vs Pegasus Labs brand (`brandMode`)
-- [ ] Approved logo and palette (the current mark is a placeholder; the Hephaestus accent is provisional)
+- [ ] Approved logo and palette (the winged-horse mark and charcoal/slate/teal/silver palette are in; the Hephaestus accent is provisional)
 - [ ] Actual domain and monitored contact inbox
 - [ ] Approved service offerings on `/solutions`, plus employment/IP conflict safeguards
 - [ ] Current status of every product (TaraPickle, Olympus, Ares, Hephaestus, Hermes); provisional accents for the Pegasus business products; real product screenshots (current previews are labelled illustrations)

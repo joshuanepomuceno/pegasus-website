@@ -8,7 +8,7 @@ export function StatusBadge({ status, label, dark = false }: { status?: ProductS
         dark ? "border-white/20 bg-white/5 text-slate-200" : "border-border bg-white text-muted"
       }`}
     >
-      <span aria-hidden="true" className={`size-1.5 rounded-full ${dark ? "bg-light-blue" : "bg-blue"}`} />
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${dark ? "bg-teal" : "bg-teal-700"}`} />
       {text}
     </span>
   );

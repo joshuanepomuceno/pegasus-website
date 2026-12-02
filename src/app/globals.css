@@ -5,17 +5,18 @@
  * Product palettes (e.g. TaraPickle) are applied per product page only.
  */
 @theme {
-  --color-ink: #101828;
-  --color-navy: #142b49;
-  --color-navy-800: #1c3a61;
-  --color-blue: #2563eb;
-  --color-blue-700: #1d4ed8;
-  --color-light-blue: #93c5fd;
+  /* Brand palette: charcoal, slate, teal, silver (from the approved logo). */
+  --color-ink: #1f2933;
+  --color-charcoal: #1f2933;
+  --color-charcoal-800: #2c3a47;
+  /* Brand teal: fills and accents on dark grounds. Text and buttons on white use teal-700 (#0f766e) for contrast. */
+  --color-teal: #14b8a6;
+  --color-silver: #cbd5e1;
   --color-surface: #f8fafc;
   --color-muted: #475569;
   --color-border: #e2e8f0;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -47,17 +48,17 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-blue);
+    outline: 3px solid var(--color-teal-700);
     outline-offset: 3px;
     border-radius: 4px;
   }
 
   .on-dark :focus-visible {
-    outline-color: var(--color-light-blue);
+    outline-color: var(--color-teal);
   }
 
   ::selection {
-    background: var(--color-light-blue);
+    background: var(--color-silver);
     color: var(--color-ink);
   }
 

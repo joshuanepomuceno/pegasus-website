@@ -12,8 +12,8 @@ export function Route({
   dark?: boolean;
   loop?: string;
 }) {
-  const line = dark ? "bg-light-blue/40" : "bg-border";
-  const dot = dark ? "border-light-blue bg-navy" : "border-blue bg-white";
+  const line = dark ? "bg-teal/40" : "bg-border";
+  const dot = dark ? "border-teal bg-charcoal" : "border-teal-700 bg-white";
   const cols = steps.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
   return (
     <div>
@@ -29,7 +29,7 @@ export function Route({
             ) : null}
             <span
               aria-hidden="true"
-              className={`m-pop d${i + 1} absolute left-0 top-1 size-4 rounded-full border-[3px] lg:top-0 ${dot} ${i === 0 ? (dark ? "bg-light-blue" : "bg-blue") : ""}`}
+              className={`m-pop d${i + 1} absolute left-0 top-1 size-4 rounded-full border-[3px] lg:top-0 ${dot} ${i === 0 ? (dark ? "bg-teal" : "bg-teal-700") : ""}`}
             />
             <h3 className={`text-xl font-semibold ${dark ? "text-white" : "text-ink"}`}>{step.title}</h3>
             <p className={`mt-2 leading-relaxed ${dark ? "text-slate-300" : "text-muted"}`}>{step.body}</p>
@@ -37,7 +37,7 @@ export function Route({
         ))}
       </ol>
       {loop ? (
-        <p className={`mt-2 flex items-center gap-3 text-sm lg:mt-10 ${dark ? "text-light-blue" : "text-blue"}`}>
+        <p className={`mt-2 flex items-center gap-3 text-sm lg:mt-10 ${dark ? "text-teal" : "text-teal-700"}`}>
           <svg aria-hidden="true" viewBox="0 0 48 24" className="h-5 w-12 shrink-0">
             <path d="M46 2 V10 Q46 16 40 16 H4" fill="none" stroke="currentColor" strokeWidth="2" />
             <path d="M10 10 L4 16 L10 22" fill="none" stroke="currentColor" strokeWidth="2" />
