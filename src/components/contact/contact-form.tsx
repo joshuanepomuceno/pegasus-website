@@ -38,7 +38,7 @@ const requestTypeHints: Record<RequestType, string> = {
 };
 
 const inputClass =
-  "mt-2 block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-400 transition-colors duration-150 focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/30";
+  "mt-2 block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-400 transition-colors duration-150 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/30";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -53,9 +53,15 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function ContactForm({
   initialInterest,
   initialRequestType = "inquiry",
+  repName,
+  submitLabel,
 }: {
   initialInterest?: Interest;
   initialRequestType?: RequestType;
+  /** Set on a sales rep's /connect page: the inquiry is tagged to this rep. */
+  repName?: string;
+  /** Overrides the submit button text (otherwise it follows the request type). */
+  submitLabel?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [requestType, setRequestType] = useState<RequestType>(initialRequestType);
@@ -139,7 +145,9 @@ export function ContactForm({
           {requestType === "quote" ? "Thank you — your quote request has been sent." : "Thank you — your message has been sent."}
         </h2>
         <p className="mt-3 text-muted">
-          We have received it and will reply to the email address you provided.
+          {repName
+            ? `${repName} has received it and will reply to the email address you provided.`
+            : "We have received it and will reply to the email address you provided."}
         </p>
       </div>
     );
@@ -164,13 +172,19 @@ export function ContactForm({
         </div>
       ) : null}
 
+      {repName ? (
+        <p className="rounded-lg border border-teal-700/20 bg-teal-700/5 px-4 py-3 text-sm text-ink">
+          Your message goes to <span className="font-semibold">{repName}</span> and the Pegasus sales team.
+        </p>
+      ) : null}
+
       <fieldset aria-describedby={describe("requestType")}>
         <legend className="text-sm font-semibold text-ink">I&apos;d like to…</legend>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {requestTypeOptions.map((option) => (
             <label
               key={option.value}
-              className={`flex cursor-pointer gap-3 rounded-lg border bg-white p-4 transition-colors has-[:checked]:border-blue has-[:checked]:bg-blue-50/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue/40 ${
+              className={`flex cursor-pointer gap-3 rounded-lg border bg-white p-4 transition-colors has-[:checked]:border-teal-700 has-[:checked]:bg-teal-700/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-700/40 ${
                 errors.requestType ? "border-red-600" : "border-slate-300"
               }`}
             >
@@ -180,7 +194,7 @@ export function ContactForm({
                 value={option.value}
                 checked={requestType === option.value}
                 onChange={() => setRequestType(option.value)}
-                className="mt-0.5 size-4 shrink-0 accent-blue"
+                className="mt-0.5 size-4 shrink-0 accent-teal-700"
               />
               <span>
                 <span className="block font-semibold text-ink">{option.label}</span>
@@ -333,11 +347,11 @@ export function ContactForm({
             required
             aria-invalid={errors.privacyAcknowledged ? true : undefined}
             aria-describedby={describe("privacyAcknowledged")}
-            className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-blue"
+            className="mt-0.5 size-5 shrink-0 rounded border-slate-300 accent-teal-700"
           />
           <label htmlFor="privacyAcknowledged" className="text-sm leading-relaxed text-ink">
             I have read the{" "}
-            <Link href="/privacy" className="font-medium text-blue underline underline-offset-4" target="_blank">
+            <Link href="/privacy" className="font-medium text-teal-700 underline underline-offset-4" target="_blank">
               privacy notice
             </Link>{" "}
             and understand how my inquiry will be handled.
@@ -350,10 +364,10 @@ export function ContactForm({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue px-6 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-700 px-6 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : null}
-          {submitting ? "Sending…" : requestType === "quote" ? "Request a quote" : "Send message"}
+          {submitting ? "Sending…" : submitLabel ?? (requestType === "quote" ? "Request a quote" : "Send message")}
         </button>
         <p aria-live="polite" className="sr-only">
           {submitting ? "Sending your message." : ""}

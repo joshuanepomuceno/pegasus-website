@@ -17,7 +17,7 @@ export const metadata = pageMetadata({
 function InquiriesNotOpen() {
   return (
     <div className="rounded-[var(--radius-card)] border border-border bg-surface p-8">
-      <Clock aria-hidden="true" className="size-7 text-blue" />
+      <Clock aria-hidden="true" className="size-7 text-teal-700" />
       <h2 className="mt-4 text-2xl font-semibold tracking-tight text-ink">Online inquiries are not open yet.</h2>
       <p className="mt-3 leading-relaxed text-muted">
         We are finalizing our inquiry process and privacy notice. To protect your information, this form will only
@@ -26,7 +26,7 @@ function InquiriesNotOpen() {
       {company.publicEmail ? (
         <p className="mt-4 leading-relaxed text-muted">
           In the meantime, you can reach us at{" "}
-          <a className="font-medium text-blue underline underline-offset-4" href={`mailto:${company.publicEmail}`}>
+          <a className="font-medium text-teal-700 underline underline-offset-4" href={`mailto:${company.publicEmail}`}>
             {company.publicEmail}
           </a>
           .

@@ -1,26 +1,32 @@
+import Image from "next/image";
 import { company } from "@/content/company";
 
 /**
- * PLACEHOLDER MARK — abstract geometric wing. Not an approved logo.
- * Replace with the approved SVG (also update public/brand/ and src/app/icon.svg).
+ * Approved Pegasus mark (winged horse in charcoal, teal and slate), as vector SVG.
+ * public/brand/pegasus-mark-on-dark.svg swaps charcoal for white on dark backgrounds.
  */
-export function LogoMark({ className = "size-8" }: { className?: string }) {
+export function LogoMark({ dark = false, className = "h-9 w-auto" }: { dark?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
-      <rect width="32" height="32" rx="8" fill="#142B49" />
-      <path d="M7 22 L16 8 L18.5 12 L12 22 Z" fill="#93C5FD" />
-      <path d="M13.5 22 L19.5 12.5 L22 16.5 L18.5 22 Z" fill="#FFFFFF" />
-      <path d="M20 22 L23 17.5 L25 22 Z" fill="#2563EB" />
-    </svg>
+    <Image
+      src={dark ? "/brand/pegasus-mark-on-dark.svg" : "/brand/pegasus-mark.svg"}
+      alt=""
+      width={382}
+      height={261}
+      unoptimized
+      className={className}
+      loading={dark ? "lazy" : "eager"}
+    />
   );
 }
 
 export function Logo({ dark = false }: { dark?: boolean }) {
+  const [first, ...rest] = company.displayName.split(" ");
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <LogoMark />
-      <span className={`whitespace-nowrap text-[1.0625rem] font-semibold tracking-tight ${dark ? "text-white" : "text-ink"}`}>
-        {company.displayName}
+    <span className="inline-flex items-center gap-3">
+      <LogoMark dark={dark} />
+      <span aria-hidden="true" className={`h-7 w-px ${dark ? "bg-white/25" : "bg-border"}`} />
+      <span className={`whitespace-nowrap text-[1.125rem] tracking-tight ${dark ? "text-white" : "text-ink"}`}>
+        <span className="font-bold">{first}</span> <span className="font-normal">{rest.join(" ")}</span>
       </span>
     </span>
   );

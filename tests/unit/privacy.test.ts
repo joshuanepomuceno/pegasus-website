@@ -18,7 +18,7 @@ describe("privacy notice gate", () => {
 
   it("covers the Data Privacy Act essentials", () => {
     const text = JSON.stringify(privacy.notice);
-    for (const needle of ["National Privacy Commission", "Data Protection Officer", "Upstash", "Vercel", "delete"]) {
+    for (const needle of ["National Privacy Commission", "Data Protection Officer", "Upstash", "Vercel", "delete", "sales representative", "24 hours"]) {
       expect(text).toContain(needle);
     }
   });

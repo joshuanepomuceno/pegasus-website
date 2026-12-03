@@ -49,6 +49,7 @@ export function isContactFormEnabled(): boolean {
 export type EmailMessage = {
   from: string;
   to: string[];
+  cc?: string[];
   replyTo: string;
   subject: string;
   text: string;
@@ -65,6 +66,7 @@ export function createResendSender(apiKey: string): EmailSender {
       body: JSON.stringify({
         from: message.from,
         to: message.to,
+        ...(message.cc && message.cc.length > 0 ? { cc: message.cc } : {}),
         reply_to: message.replyTo,
         subject: message.subject,
         text: message.text,
@@ -83,16 +85,42 @@ function stripLineBreaks(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
-export function buildInquiryEmail(data: ContactData, from: string, to: string[]): EmailMessage {
+/**
+ * Sales rep attribution, taken ONLY from the verified session cookie set by a
+ * rep's tap/scan link — never from the submitted form.
+ */
+export type RepAttribution = {
+  repId: string;
+  repName: string;
+  /** Rep's inbox for tagged inquiries, or null to use the main inbox only. */
+  notifyEmail: string | null;
+  /** How the customer reached the rep's page, e.g. "QR code". */
+  viaLabel: string;
+};
+
+export function buildInquiryEmail(
+  data: ContactData,
+  from: string,
+  to: string[],
+  attribution?: RepAttribution | null,
+): EmailMessage {
   const interestLabel = interestOptions.find((o) => o.value === data.interest)?.label ?? data.interest;
   const kind = data.requestType === "quote" ? "Quote request" : "Inquiry";
   const sizeLabel = orgSizeOptions.find((o) => o.value === data.orgSize)?.label;
+  const repTag = attribution ? ` · via ${attribution.repName}` : "";
+  // Tagged inquiries go to the rep, with the main sales inbox copied.
+  const recipients = attribution?.notifyEmail
+    ? { to: [attribution.notifyEmail], cc: to.filter((address) => address !== attribution.notifyEmail) }
+    : { to };
   return {
     from,
-    to,
+    ...recipients,
     replyTo: data.email,
-    subject: stripLineBreaks(`[${company.displayName} website] ${kind}: ${interestLabel} — ${data.name}`).slice(0, 200),
+    subject: stripLineBreaks(`[${company.displayName} website] ${kind}: ${interestLabel} — ${data.name}${repTag}`).slice(0, 200),
     text: [
+      ...(attribution
+        ? [`Sales rep: ${attribution.repName} (${attribution.repId}) — reached via ${attribution.viaLabel}`, ""]
+        : []),
       `Request: ${requestTypeOptions.find((o) => o.value === data.requestType)?.label ?? data.requestType}`,
       `Name: ${data.name}`,
       `Email: ${data.email}`,
@@ -113,6 +141,8 @@ export type SubmissionResult = {
     | { ok: true }
     | { ok: false; error: string; fieldErrors?: FieldErrors };
   headers?: Record<string, string>;
+  /** True only when an inquiry was actually saved or handed to the email provider. */
+  delivered?: boolean;
 };
 
 export async function handleContactSubmission(
@@ -123,6 +153,7 @@ export async function handleContactSubmission(
     rateLimit: RateLimiter;
     store?: InquiryStore | null;
     send?: EmailSender;
+    attribution?: RepAttribution | null;
   },
 ): Promise<SubmissionResult> {
   if (!ctx.config.enabled) {
@@ -169,6 +200,9 @@ export async function handleContactSubmission(
     status: 502,
     body: { ok: false, error: "We couldn't send your message. Please try again later." },
   };
+  const rep = ctx.attribution
+    ? { repId: ctx.attribution.repId, repName: ctx.attribution.repName, repVia: ctx.attribution.viaLabel }
+    : null;
 
   // 1. Save to the database (the record of truth when configured).
   let saved = false;
@@ -178,7 +212,7 @@ export async function handleContactSubmission(
       return failed;
     }
     try {
-      await ctx.store.create(parsed.data);
+      await ctx.store.create(parsed.data, rep);
       saved = true;
     } catch (error) {
       console.error("[contact] database save failed:", error instanceof Error ? error.name : "unknown error");
@@ -191,12 +225,12 @@ export async function handleContactSubmission(
   if (email) {
     const send = ctx.send ?? createResendSender(email.apiKey);
     try {
-      await send(buildInquiryEmail(parsed.data, email.from, email.to));
+      await send(buildInquiryEmail(parsed.data, email.from, email.to, ctx.attribution));
     } catch (error) {
       console.error("[contact] email delivery failed:", error instanceof Error ? error.message : "unknown error");
       if (!saved) return failed;
     }
   }
 
-  return { status: 200, body: { ok: true } };
+  return { status: 200, body: { ok: true }, delivered: true };
 }

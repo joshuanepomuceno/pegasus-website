@@ -8,7 +8,7 @@ export const statusLabels: Record<InquiryStatus, string> = {
 };
 
 export const statusStyles: Record<InquiryStatus, string> = {
-  new: "border-blue/30 bg-blue-50 text-blue-800",
+  new: "border-teal-700/30 bg-teal-50 text-teal-800",
   replied: "border-emerald-200 bg-emerald-50 text-emerald-800",
   closed: "border-slate-200 bg-slate-100 text-slate-700",
 };

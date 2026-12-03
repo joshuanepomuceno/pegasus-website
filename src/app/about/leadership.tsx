@@ -10,7 +10,7 @@ export function Leadership() {
         {leadership.map((person) => (
           <li key={person.name} className="rounded-[var(--radius-card)] border border-border bg-white p-6">
             <p className="text-lg font-semibold text-ink">{person.name}</p>
-            <p className="mt-1 text-sm font-medium text-blue">{person.role}</p>
+            <p className="mt-1 text-sm font-medium text-teal-700">{person.role}</p>
             <p className="mt-3 text-sm text-muted">{person.focus}</p>
           </li>
         ))}

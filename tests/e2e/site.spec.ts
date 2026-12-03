@@ -1,3 +1,4 @@
+import { E2E_ADMIN_PASSWORD } from "../../playwright.config";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -160,14 +161,25 @@ test.describe("quote requests", () => {
   });
 });
 
-test.describe("admin (default: not configured)", () => {
-  test("is noindex, uncached and locked", async ({ page, request }) => {
-    const res = await request.get("/admin");
+test.describe("inquiry inbox", () => {
+  test("is noindex and uncached, and needs the admin password", async ({ request }) => {
+    const res = await request.get("/admin/inquiries");
+    expect(res.status()).toBe(401);
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
     expect(res.headers()["cache-control"]).toContain("no-store");
-    await page.goto("/admin");
-    await expect(page).toHaveURL(/\/admin\/login$/);
-    await expect(page.getByText(/admin area is not configured/)).toBeVisible();
+  });
+
+  test.describe("signed in", () => {
+    test.use({ httpCredentials: { username: "admin", password: E2E_ADMIN_PASSWORD } });
+
+    test("is reachable from the admin home and is accessible", async ({ page }) => {
+      await page.goto("/admin");
+      await page.getByRole("link", { name: /Inquiries/ }).click();
+      await expect(page).toHaveURL(/\/admin\/inquiries$/);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inquiries");
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations).toEqual([]);
+    });
   });
 
   test("is not in the sitemap", async ({ request }) => {

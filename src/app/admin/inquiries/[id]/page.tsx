@@ -2,16 +2,17 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail } from "lucide-react";
-import { requireAdmin } from "@/lib/admin-auth";
+import { isAdminRequest } from "@/lib/admin-session";
+import { SignInRequired } from "@/app/admin/sales/admin-shell";
 import { getInquiryStore, INQUIRY_STATUSES } from "@/lib/inquiries";
 import { formatDate, interestLabel, orgSizeLabel, statusLabels, statusStyles } from "@/components/admin/labels";
-import { deleteInquiry, updateStatus } from "../../actions";
+import { deleteInquiry, updateStatus } from "../actions";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
 
 export const metadata = { title: "Inquiry" };
 
 async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[id]">["params"] }) {
-  await requireAdmin();
+  if (!(await isAdminRequest())) return <SignInRequired />;
   const { id } = await params;
   const store = getInquiryStore();
   if (!store) notFound();
@@ -26,6 +27,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
     ["Email", q.email],
     ["Organization", q.organization || "—"],
     ["Organization size", orgSizeLabel(q.orgSize) ?? "—"],
+    ["Sales rep", q.repName ? `${q.repName}${q.repVia ? ` (via ${q.repVia})` : ""}` : "—"],
     ["Received", formatDate(q.createdAt)],
   ];
 
@@ -46,7 +48,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
           </p>
           <a
             href={`mailto:${q.email}?subject=${replySubject}`}
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue px-5 py-2.5 font-semibold text-white hover:bg-blue-700"
+            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 font-semibold text-white hover:bg-teal-800"
           >
             <Mail aria-hidden="true" className="size-4" />
             Reply by email
@@ -73,7 +75,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
                 id="status"
                 name="status"
                 defaultValue={q.status}
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/30"
+                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/30"
               >
                 {INQUIRY_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -81,7 +83,7 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
                   </option>
                 ))}
               </select>
-              <button type="submit" className="rounded-lg border border-navy px-4 py-2 text-sm font-semibold text-navy hover:bg-navy hover:text-white">
+              <button type="submit" className="rounded-lg border border-charcoal px-4 py-2 text-sm font-semibold text-charcoal hover:bg-charcoal hover:text-white">
                 Save
               </button>
             </div>
@@ -102,14 +104,14 @@ async function InquiryDetail({ params }: { params: PageProps<"/admin/inquiries/[
 
 export default function InquiryPage({ params }: PageProps<"/admin/inquiries/[id]">) {
   return (
-    <>
-      <Link href="/admin" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-blue">
+    <div className="container-page py-12 md:py-16">
+      <Link href="/admin/inquiries" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700">
         <ArrowLeft aria-hidden="true" className="size-4" />
         All inquiries
       </Link>
       <Suspense fallback={<p className="text-muted">Loading inquiry…</p>}>
         <InquiryDetail params={params} />
       </Suspense>
-    </>
+    </div>
   );
 }

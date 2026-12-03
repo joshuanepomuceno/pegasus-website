@@ -8,10 +8,10 @@ const base =
   "group/btn inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[0.9375rem] font-semibold transition-colors duration-200 motion-reduce:transition-none";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-blue text-white hover:bg-blue-700",
+  primary: "bg-teal-700 text-white hover:bg-teal-800",
   secondary: "border border-border bg-white text-ink hover:border-slate-300 hover:bg-surface",
-  ghost: "px-0 text-blue hover:text-blue-700 hover:underline underline-offset-4",
-  light: "bg-white text-navy hover:bg-slate-100",
+  ghost: "px-0 text-teal-700 hover:text-teal-800 hover:underline underline-offset-4",
+  light: "bg-white text-charcoal hover:bg-slate-100",
   "outline-light": "border border-white/30 text-white hover:border-white/60 hover:bg-white/5",
 };
 

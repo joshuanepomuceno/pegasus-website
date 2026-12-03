@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import type { ContactData } from "@/lib/validation";
-import { getRedis, hasRedis, type RedisClient } from "@/lib/redis";
+import { getRedisCommands, hasRedis, type RedisCommands } from "@/lib/redis";
 
 /**
  * Inquiry storage. Two interchangeable backends:
@@ -33,10 +33,16 @@ export type Inquiry = {
   orgSize: string;
   interest: string;
   message: string;
+  /** Sales rep the customer came through (from a rep's tap/scan link), if any. */
+  repId: string | null;
+  repName: string | null;
+  repVia: string | null;
 };
 
+export type RepTag = { repId: string; repName: string; repVia: string };
+
 export type InquiryStore = {
-  create(data: ContactData): Promise<{ id: string }>;
+  create(data: ContactData, rep?: RepTag | null): Promise<{ id: string }>;
   list(options?: { status?: InquiryStatus; limit?: number }): Promise<Inquiry[]>;
   get(id: string): Promise<Inquiry | null>;
   setStatus(id: string, status: InquiryStatus): Promise<boolean>;
@@ -67,8 +73,14 @@ create table if not exists inquiries (
   organization text not null default '',
   org_size text not null default '',
   interest text not null,
-  message text not null
+  message text not null,
+  rep_id text,
+  rep_name text,
+  rep_via text
 );
+alter table inquiries add column if not exists rep_id text;
+alter table inquiries add column if not exists rep_name text;
+alter table inquiries add column if not exists rep_via text;
 create index if not exists inquiries_created_at_idx on inquiries (created_at desc);
 `;
 
@@ -86,6 +98,9 @@ type Row = {
   org_size: string;
   interest: string;
   message: string;
+  rep_id: string | null;
+  rep_name: string | null;
+  rep_via: string | null;
 };
 
 function toInquiry(row: Row): Inquiry {
@@ -101,6 +116,9 @@ function toInquiry(row: Row): Inquiry {
     orgSize: row.org_size,
     interest: row.interest,
     message: row.message,
+    repId: row.rep_id,
+    repName: row.rep_name,
+    repVia: row.rep_via,
   };
 }
 
@@ -114,11 +132,12 @@ export function createPostgresStore(url: string): InquiryStore {
   }));
 
   return {
-    async create(data) {
+    async create(data, rep) {
       await ensure();
       const [row] = await sql<{ id: string }[]>`
-        insert into inquiries (request_type, name, email, organization, org_size, interest, message)
-        values (${data.requestType}, ${data.name}, ${data.email}, ${data.organization}, ${data.orgSize}, ${data.interest}, ${data.message})
+        insert into inquiries (request_type, name, email, organization, org_size, interest, message, rep_id, rep_name, rep_via)
+        values (${data.requestType}, ${data.name}, ${data.email}, ${data.organization}, ${data.orgSize}, ${data.interest},
+                ${data.message}, ${rep?.repId ?? null}, ${rep?.repName ?? null}, ${rep?.repVia ?? null})
         returning id`;
       return { id: row.id };
     },
@@ -169,8 +188,8 @@ const R = {
 function fromStored(raw: unknown): Inquiry | null {
   if (typeof raw !== "string") return null;
   try {
-    const v = JSON.parse(raw) as StoredInquiry;
-    return { ...v, createdAt: new Date(v.createdAt), updatedAt: new Date(v.updatedAt) };
+    const v = JSON.parse(raw) as Partial<StoredInquiry> & Omit<StoredInquiry, "repId" | "repName" | "repVia">;
+    return { ...v, repId: v.repId ?? null, repName: v.repName ?? null, repVia: v.repVia ?? null, createdAt: new Date(v.createdAt), updatedAt: new Date(v.updatedAt) };
   } catch {
     return null;
   }
@@ -185,7 +204,7 @@ function toStored(q: Inquiry): string {
  * sorted sets (score = received time) of all inquiries and of each status.
  * Keys have no expiry, so the Redis database must not evict keys.
  */
-export function createRedisStore(redis: RedisClient, now: () => Date = () => new Date()): InquiryStore {
+export function createRedisStore(redis: RedisCommands, now: () => Date = () => new Date()): InquiryStore {
   async function read(id: string): Promise<Inquiry | null> {
     if (!UUID_RE.test(id)) return null;
     const [raw] = await redis.pipeline([["GET", R.item(id)]]);
@@ -193,7 +212,7 @@ export function createRedisStore(redis: RedisClient, now: () => Date = () => new
   }
 
   return {
-    async create(data) {
+    async create(data, rep) {
       const t = now();
       const q: Inquiry = {
         id: randomUUID(),
@@ -207,6 +226,9 @@ export function createRedisStore(redis: RedisClient, now: () => Date = () => new
         orgSize: data.orgSize,
         interest: data.interest,
         message: data.message,
+        repId: rep?.repId ?? null,
+        repName: rep?.repName ?? null,
+        repVia: rep?.repVia ?? null,
       };
       const score = t.getTime();
       await redis.transaction([
@@ -262,7 +284,7 @@ export function getInquiryStore(): InquiryStore | null {
   if (store) return store;
   const url = getDatabaseUrl();
   if (url) return (store = createPostgresStore(url));
-  const redis = getRedis();
+  const redis = getRedisCommands();
   if (redis) return (store = createRedisStore(redis));
   return null;
 }

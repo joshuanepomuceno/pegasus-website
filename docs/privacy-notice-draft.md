@@ -33,7 +33,11 @@ To limit spam and abuse of the contact form, we keep a one-way, scrambled (hashe
 
 Our hosting provider processes technical information such as IP addresses, browser type and the pages requested, in server logs needed to deliver and secure the website.
 
-This website does not use advertising, analytics or other tracking cookies. The only cookie we use is a sign-in cookie for authorized Pegasus staff in the private administration area.
+If you reach us through a Pegasus sales representative’s QR code, NFC card or link, we set one cookie that records which representative it was and how you reached them (QR code, NFC or link). It expires after 24 hours. If you send an inquiry within that time, it is tagged with that representative and sent to them as well as our sales team.
+
+We also count, per representative and per day, how many times their link was scanned or opened, their contact card was saved and an inquiry was sent. These counts contain no details about you and are kept for up to 400 days.
+
+This website does not use advertising, analytics or other tracking cookies.
 
 Please do not include passwords, government ID numbers, health information or other sensitive personal information in your message.
 
@@ -43,6 +47,7 @@ We use the information you send us only to:
 
 - Respond to your inquiry and prepare any quote you request
 - Follow up on that request and keep a record of our correspondence
+- Pass your inquiry to the sales representative who introduced you, if you came through their link
 - Protect the website and contact form against spam, abuse and security threats
 
 ## Why we are allowed to use it
@@ -53,12 +58,12 @@ We do not sell your personal information, and we will not add you to marketing l
 
 ## Who can see your information
 
-Only authorized Pegasus personnel who handle inquiries can read them, through a password-protected administration area.
+Only authorized Pegasus personnel who handle inquiries can read them, through a password-protected administration area. If you came through a sales representative’s link, that representative also receives your inquiry.
 
 We use these service providers, who process the information on our behalf and under their own security and privacy commitments:
 
 - Vercel Inc. — website hosting. [TO CONFIRM: Vercel function region, e.g. Washington, D.C., USA]
-- Upstash, Inc. — the database where inquiries are stored. [TO CONFIRM: Upstash database region, e.g. Singapore]
+- Upstash, Inc. — the database where inquiries and sales statistics are stored. [TO CONFIRM: Upstash database region, e.g. Singapore]
 
 ## Transfers outside the Philippines
 
@@ -70,7 +75,7 @@ We will disclose personal information to others only when required by law, or to
 
 We keep inquiries for as long as needed to respond and follow up, and no longer than [TO CONFIRM: retention period, e.g. 24 months] after our last communication with you, unless the inquiry leads to a business relationship or the law requires us to keep it longer. After that, we delete it.
 
-Hashed IP addresses used to limit spam are deleted automatically within 10 minutes. Server logs are kept by our hosting provider for a limited period under its own retention policy.
+Hashed IP addresses used to limit spam are deleted automatically within 10 minutes. The sales representative cookie expires after 24 hours. Server logs are kept by our hosting provider for a limited period under its own retention policy.
 
 ## How we protect it
 

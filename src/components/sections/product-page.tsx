@@ -85,7 +85,7 @@ export function ProductPage({ product }: { product: Product }) {
           <div className="lg:col-span-4">
             <SectionHeading id="capabilities-title" title={page.capabilitiesHeading} />
             <p className="mt-6 flex gap-3 text-sm leading-relaxed text-muted">
-              <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-blue" />
+              <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-teal-700" />
               <span>{page.capabilitiesNote}</span>
             </p>
             {page.notes.length > 0 ? (

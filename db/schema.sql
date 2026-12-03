@@ -12,6 +12,12 @@ create table if not exists inquiries (
   organization text not null default '',
   org_size text not null default '',
   interest text not null,
-  message text not null
+  message text not null,
+  rep_id text,
+  rep_name text,
+  rep_via text
 );
+alter table inquiries add column if not exists rep_id text;
+alter table inquiries add column if not exists rep_name text;
+alter table inquiries add column if not exists rep_via text;
 create index if not exists inquiries_created_at_idx on inquiries (created_at desc);

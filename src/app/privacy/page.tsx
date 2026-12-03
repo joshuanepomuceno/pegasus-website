@@ -27,7 +27,7 @@ function CurrentPractice() {
         Data Privacy Act of 2012 — before we begin accepting inquiries through this website.
       </p>
       <p className="leading-relaxed text-muted">
-        See our <Link href="/contact" className="font-medium text-blue underline underline-offset-4">contact page</Link>{" "}
+        See our <Link href="/contact" className="font-medium text-teal-700 underline underline-offset-4">contact page</Link>{" "}
         for the current status of online inquiries.
       </p>
     </div>
