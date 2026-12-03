@@ -1,11 +1,11 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { getRedisConfig, redisPipeline, type RedisConfig } from "@/lib/redis";
+import { getRedis, type RedisClient } from "@/lib/redis";
 
 /**
  * Rate limiting suitable for serverless deployment.
  *
- * - If Upstash Redis is configured (UPSTASH_REDIS_REST_* or KV_REST_API_*), a shared
+ * - If Redis is configured (REDIS_URL, UPSTASH_REDIS_REST_* or KV_REST_API_*), a shared
  *   fixed-window counter in Upstash Redis is used (consistent across instances).
  * - Otherwise an in-memory limiter is used. On serverless platforms this is
  *   best-effort only (per warm instance); configure Upstash for production.
@@ -51,11 +51,11 @@ export function createMemoryRateLimiter(
   };
 }
 
-function createRedisRateLimiter(config: RedisConfig): RateLimiter {
+export function createRedisRateLimiter(redis: RedisClient): RateLimiter {
   const { max, windowSeconds } = RATE_LIMIT;
   return async (identifier) => {
     const key = `ratelimit:contact:${hashIdentifier(identifier)}`;
-    const [countRaw, , ttlRaw] = await redisPipeline(config, [
+    const [countRaw, , ttlRaw] = await redis.pipeline([
       ["INCR", key],
       ["EXPIRE", key, windowSeconds, "NX"],
       ["TTL", key],
@@ -73,7 +73,7 @@ function createRedisRateLimiter(config: RedisConfig): RateLimiter {
 let memoryLimiter: RateLimiter | undefined;
 
 export function getRateLimiter(): RateLimiter {
-  const redis = getRedisConfig();
+  const redis = getRedis();
   if (redis) return createRedisRateLimiter(redis);
   memoryLimiter ??= createMemoryRateLimiter();
   return memoryLimiter;

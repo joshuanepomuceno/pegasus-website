@@ -2,14 +2,14 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import type { ContactData } from "@/lib/validation";
-import { getRedisConfig, redisPipeline, redisTransaction, type RedisConfig } from "@/lib/redis";
+import { getRedis, hasRedis, type RedisClient } from "@/lib/redis";
 
 /**
  * Inquiry storage. Two interchangeable backends:
  *
  * - Postgres (DATABASE_URL or POSTGRES_URL, e.g. Neon). The table is created
  *   automatically on first use; the same SQL is in db/schema.sql.
- * - Upstash Redis (UPSTASH_REDIS_REST_URL/_TOKEN or KV_REST_API_URL/_TOKEN),
+ * - Redis (REDIS_URL, or the Upstash REST variables; see src/lib/redis.ts),
  *   the same Redis that is used for rate limiting.
  *
  * Postgres wins when both are configured.
@@ -51,7 +51,7 @@ export function getDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string | u
 /** Which storage backend is configured, if any. */
 export function getStorageKind(env: NodeJS.ProcessEnv = process.env): "postgres" | "redis" | null {
   if (getDatabaseUrl(env)) return "postgres";
-  if (getRedisConfig(env)) return "redis";
+  if (hasRedis(env)) return "redis";
   return null;
 }
 
@@ -185,10 +185,10 @@ function toStored(q: Inquiry): string {
  * sorted sets (score = received time) of all inquiries and of each status.
  * Keys have no expiry, so the Redis database must not evict keys.
  */
-export function createRedisStore(config: RedisConfig, now: () => Date = () => new Date()): InquiryStore {
+export function createRedisStore(redis: RedisClient, now: () => Date = () => new Date()): InquiryStore {
   async function read(id: string): Promise<Inquiry | null> {
     if (!UUID_RE.test(id)) return null;
-    const [raw] = await redisPipeline(config, [["GET", R.item(id)]]);
+    const [raw] = await redis.pipeline([["GET", R.item(id)]]);
     return fromStored(raw);
   }
 
@@ -209,7 +209,7 @@ export function createRedisStore(config: RedisConfig, now: () => Date = () => ne
         message: data.message,
       };
       const score = t.getTime();
-      await redisTransaction(config, [
+      await redis.transaction([
         ["SET", R.item(q.id), toStored(q)],
         ["ZADD", R.all, score, q.id],
         ["ZADD", R.status("new"), score, q.id],
@@ -217,9 +217,9 @@ export function createRedisStore(config: RedisConfig, now: () => Date = () => ne
       return { id: q.id };
     },
     async list({ status, limit = 200 } = {}) {
-      const [ids] = await redisPipeline(config, [["ZREVRANGE", status ? R.status(status) : R.all, 0, limit - 1]]);
+      const [ids] = await redis.pipeline([["ZREVRANGE", status ? R.status(status) : R.all, 0, limit - 1]]);
       if (!Array.isArray(ids) || ids.length === 0) return [];
-      const [values] = await redisPipeline(config, [["MGET", ...ids.map((id) => R.item(String(id)))]]);
+      const [values] = await redis.pipeline([["MGET", ...ids.map((id) => R.item(String(id)))]]);
       return (Array.isArray(values) ? values : []).map(fromStored).filter((q): q is Inquiry => q !== null);
     },
     get: read,
@@ -228,7 +228,7 @@ export function createRedisStore(config: RedisConfig, now: () => Date = () => ne
       const q = await read(id);
       if (!q) return false;
       const updated: Inquiry = { ...q, status, updatedAt: now() };
-      await redisTransaction(config, [
+      await redis.transaction([
         ["SET", R.item(id), toStored(updated)],
         ...INQUIRY_STATUSES.filter((s) => s !== status).map((s) => ["ZREM", R.status(s), id]),
         ["ZADD", R.status(status), q.createdAt.getTime(), id],
@@ -237,7 +237,7 @@ export function createRedisStore(config: RedisConfig, now: () => Date = () => ne
     },
     async remove(id) {
       if (!UUID_RE.test(id)) return false;
-      const [deleted] = await redisTransaction(config, [
+      const [deleted] = await redis.transaction([
         ["DEL", R.item(id)],
         ["ZREM", R.all, id],
         ...INQUIRY_STATUSES.map((s) => ["ZREM", R.status(s), id]),
@@ -245,8 +245,7 @@ export function createRedisStore(config: RedisConfig, now: () => Date = () => ne
       return Number(deleted) > 0;
     },
     async counts() {
-      const results = await redisPipeline(
-        config,
+      const results = await redis.pipeline(
         INQUIRY_STATUSES.map((s) => ["ZCARD", R.status(s)]),
       );
       const out: Record<InquiryStatus, number> = { new: 0, replied: 0, closed: 0 };
@@ -263,7 +262,7 @@ export function getInquiryStore(): InquiryStore | null {
   if (store) return store;
   const url = getDatabaseUrl();
   if (url) return (store = createPostgresStore(url));
-  const redis = getRedisConfig();
+  const redis = getRedis();
   if (redis) return (store = createRedisStore(redis));
   return null;
 }

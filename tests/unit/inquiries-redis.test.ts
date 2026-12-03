@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRedisStore, getStorageKind } from "@/lib/inquiries";
+import { createRestClient } from "@/lib/redis";
 import { createFakeUpstash } from "./support/fake-upstash";
 import type { ContactData } from "@/lib/validation";
 
@@ -22,14 +23,16 @@ function setup() {
   const fake = createFakeUpstash();
   vi.stubGlobal("fetch", fake.fetch);
   let t = Date.parse("2026-12-01T00:00:00Z");
-  const store = createRedisStore(config, () => new Date((t += 1000)));
+  const store = createRedisStore(createRestClient(config), () => new Date((t += 1000)));
   return { fake, store };
 }
 
 describe("getStorageKind", () => {
-  it("prefers Postgres, falls back to Redis (Upstash or Vercel KV names)", () => {
+  it("prefers Postgres, falls back to Redis (REDIS_URL, Upstash or Vercel KV names)", () => {
     expect(getStorageKind({} as NodeJS.ProcessEnv)).toBeNull();
     expect(getStorageKind({ KV_REST_API_URL: "u", KV_REST_API_TOKEN: "t" } as unknown as NodeJS.ProcessEnv)).toBe("redis");
+    expect(getStorageKind({ REDIS_URL: "rediss://default:pw@example.upstash.io:6379" } as unknown as NodeJS.ProcessEnv)).toBe("redis");
+    expect(getStorageKind({ REDIS_URL: "not-a-url" } as unknown as NodeJS.ProcessEnv)).toBeNull();
     expect(getStorageKind({ UPSTASH_REDIS_REST_URL: "u", UPSTASH_REDIS_REST_TOKEN: "t" } as unknown as NodeJS.ProcessEnv)).toBe("redis");
     expect(
       getStorageKind({ DATABASE_URL: "postgres://x", KV_REST_API_URL: "u", KV_REST_API_TOKEN: "t" } as unknown as NodeJS.ProcessEnv),
