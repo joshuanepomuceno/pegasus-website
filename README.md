@@ -10,7 +10,7 @@ The corporate website MVP for Pegasus Systems Corp., built from the *Pegasus Sys
 - TypeScript (strict), Tailwind CSS v4, Geist font (self-hosted through the `geist` package)
 - Zod for validation (shared by the client and the server), Lucide icons
 - Vitest and Testing Library for unit and component tests; Playwright and axe-core for end-to-end and accessibility tests
-- Built for Vercel. Optional Postgres (e.g. Neon) stores inquiries for the private `/admin` inbox. No CMS.
+- Built for Vercel. Inquiries for the private `/admin` inbox are stored in Upstash Redis or Postgres (e.g. Neon). No CMS.
 
 ## Getting started
 
@@ -58,7 +58,8 @@ src/
     site.ts               Site URL, indexing switch, public entity name
     validation.ts         Zod schema for the contact form, interest options
     contact.ts            Contact gating, delivery (database and/or Resend email) and the submission handler
-    inquiries.ts          Postgres inquiry store (table created automatically; see db/schema.sql)
+    inquiries.ts          Inquiry storage: Redis or Postgres (table created automatically; see db/schema.sql)
+    redis.ts              Upstash Redis REST client (rate limiting and inquiry storage)
     admin-auth.ts         Admin password check and signed session cookie
     rate-limit.ts         Upstash Redis rate limiter, with an in-memory fallback
 tests/unit, tests/e2e
@@ -84,11 +85,11 @@ See `.env.example`. Never commit real values.
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin. Falls back to Vercel's production URL. |
 | `SITE_INDEXING` | `true` allows indexing. Previews (`VERCEL_ENV=preview`) are always noindex. |
 | `CONTACT_FORM_ENABLED` | Master switch for the inquiry form |
-| `DATABASE_URL` (or `POSTGRES_URL`) | Postgres database where inquiries are stored |
+| `DATABASE_URL` (or `POSTGRES_URL`) | Optional Postgres database for inquiries (used instead of Redis when set) |
 | `ADMIN_PASSWORD` / `ADMIN_SESSION_SECRET` | Sign-in for the private `/admin` inbox; the secret signs the session cookie (32+ characters) |
 | `CONTACT_FROM_EMAIL` / `CONTACT_TO_EMAIL` | Optional email notifications: verified sender address; monitored inbox(es) |
 | `EMAIL_API_KEY` | Resend API key (server-only) |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Shared rate limiting (recommended in production) |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` / `KV_REST_API_TOKEN`) | Upstash Redis: shared rate limiting, and inquiry storage when there is no Postgres |
 
 The values are read at build time for the static pages, so **redeploy after changing them**.
 
@@ -98,7 +99,7 @@ Visitors choose **Request a quote** or **Ask a question**. Product pages, the So
 
 The form is enabled only when all of these are true:
 1. `CONTACT_FORM_ENABLED=true`
-2. At least one delivery is configured: `DATABASE_URL` (recommended), and/or `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and `EMAIL_API_KEY`
+2. At least one delivery is configured: a database (Upstash Redis or `DATABASE_URL`), and/or `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and `EMAIL_API_KEY`
 3. `privacy.approved` is `true` in `src/content/privacy.ts`
 
 Until then, `/contact` shows a truthful "not open yet" notice and `POST /api/contact` returns `503`.
@@ -115,7 +116,9 @@ To change provider, replace `createResendSender` in `src/lib/contact.ts`.
 
 ### Reading inquiries (`/admin`)
 
-1. In Vercel → your project → **Storage**, create a Postgres database (Neon has a free tier) and connect it to the project. This sets `DATABASE_URL`. The `inquiries` table is created on the first submission.
+1. Connect a database in Vercel → your project → **Storage**. Either:
+   - **Upstash Redis** (also used for rate limiting): connecting it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. In the Upstash console, keep **Eviction** turned off so inquiries are never dropped. Each inquiry is a JSON value at `inquiry:<id>`, indexed by the sorted sets `inquiries:all` and `inquiries:status:<status>`.
+   - **Postgres** (for example Neon): connecting it sets `DATABASE_URL`. The `inquiries` table is created on the first submission. Postgres is used if both are connected.
 2. Set `ADMIN_PASSWORD` (a strong password) and `ADMIN_SESSION_SECRET` (run `openssl rand -base64 32`), then redeploy.
 3. Open `https://<your-domain>/admin` and sign in. Inquiries are listed newest first and can be filtered by status. Open one to read it, reply by email, mark it **New**, **Replied** or **Closed**, or delete it (for example, when someone asks for their data to be erased).
 
@@ -127,7 +130,7 @@ The session cookie is signed, httpOnly, `SameSite=Strict`, limited to `/admin` a
 2. Deploy a **preview** and review the copy, brand, product statuses and legal pages with the founders. Previews are always noindex.
 3. Add the approved domain in Vercel. In Cloudflare, create **exactly** the DNS records Vercel shows. Keep the existing MX, SPF, DKIM and DMARC records. Use DNS-only (grey cloud) while Vercel verifies the domain and issues the certificate.
 4. Set `NEXT_PUBLIC_SITE_URL` to the canonical origin. Redirect the non-canonical host in Vercel's domain settings.
-5. Configure contact delivery: connect a Postgres database and set the admin variables (and, optionally, verify a sending domain with Resend for email alerts). Approve the privacy notice, then send a real test inquiry and confirm it appears in `/admin` before announcing.
+5. Configure contact delivery: connect Upstash Redis or Postgres and set the admin variables (and, optionally, verify a sending domain with Resend for email alerts). Approve the privacy notice, then send a real test inquiry and confirm it appears in `/admin` before announcing.
 6. Set `SITE_INDEXING=true` for Production only, redeploy, then check `/robots.txt`, `/sitemap.xml`, canonical tags, mobile layout and the contact flow.
 
 **Rollback:** in Vercel → Deployments, choose the last good deployment and click *Promote to Production* (instant rollback). To take the form offline immediately, set `CONTACT_FORM_ENABLED=false` and redeploy.

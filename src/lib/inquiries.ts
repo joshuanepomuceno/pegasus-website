@@ -1,13 +1,18 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import postgres from "postgres";
 import type { ContactData } from "@/lib/validation";
+import { getRedisConfig, redisPipeline, redisTransaction, type RedisConfig } from "@/lib/redis";
 
 /**
- * Inquiry storage in Postgres (e.g. Neon via the Vercel Marketplace).
+ * Inquiry storage. Two interchangeable backends:
  *
- * Configure with DATABASE_URL (Vercel's Neon integration also sets
- * POSTGRES_URL; either works). The table is created automatically on first
- * use; the same SQL is in db/schema.sql for reference.
+ * - Postgres (DATABASE_URL or POSTGRES_URL, e.g. Neon). The table is created
+ *   automatically on first use; the same SQL is in db/schema.sql.
+ * - Upstash Redis (UPSTASH_REDIS_REST_URL/_TOKEN or KV_REST_API_URL/_TOKEN),
+ *   the same Redis that is used for rate limiting.
+ *
+ * Postgres wins when both are configured.
  *
  * Only what the visitor typed into the form is stored — no IP address,
  * user agent or tracking data.
@@ -41,6 +46,13 @@ export type InquiryStore = {
 
 export function getDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string | undefined {
   return env.DATABASE_URL || env.POSTGRES_URL || undefined;
+}
+
+/** Which storage backend is configured, if any. */
+export function getStorageKind(env: NodeJS.ProcessEnv = process.env): "postgres" | "redis" | null {
+  if (getDatabaseUrl(env)) return "postgres";
+  if (getRedisConfig(env)) return "redis";
+  return null;
 }
 
 export const SCHEMA_SQL = `
@@ -146,12 +158,112 @@ export function createPostgresStore(url: string): InquiryStore {
   };
 }
 
+type StoredInquiry = Omit<Inquiry, "createdAt" | "updatedAt"> & { createdAt: string; updatedAt: string };
+
+const R = {
+  item: (id: string) => `inquiry:${id}`,
+  all: "inquiries:all",
+  status: (s: InquiryStatus) => `inquiries:status:${s}`,
+};
+
+function fromStored(raw: unknown): Inquiry | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const v = JSON.parse(raw) as StoredInquiry;
+    return { ...v, createdAt: new Date(v.createdAt), updatedAt: new Date(v.updatedAt) };
+  } catch {
+    return null;
+  }
+}
+
+function toStored(q: Inquiry): string {
+  return JSON.stringify({ ...q, createdAt: q.createdAt.toISOString(), updatedAt: q.updatedAt.toISOString() });
+}
+
+/**
+ * Redis layout: each inquiry is a JSON string at `inquiry:<id>`, indexed by
+ * sorted sets (score = received time) of all inquiries and of each status.
+ * Keys have no expiry, so the Redis database must not evict keys.
+ */
+export function createRedisStore(config: RedisConfig, now: () => Date = () => new Date()): InquiryStore {
+  async function read(id: string): Promise<Inquiry | null> {
+    if (!UUID_RE.test(id)) return null;
+    const [raw] = await redisPipeline(config, [["GET", R.item(id)]]);
+    return fromStored(raw);
+  }
+
+  return {
+    async create(data) {
+      const t = now();
+      const q: Inquiry = {
+        id: randomUUID(),
+        createdAt: t,
+        updatedAt: t,
+        status: "new",
+        requestType: data.requestType,
+        name: data.name,
+        email: data.email,
+        organization: data.organization,
+        orgSize: data.orgSize,
+        interest: data.interest,
+        message: data.message,
+      };
+      const score = t.getTime();
+      await redisTransaction(config, [
+        ["SET", R.item(q.id), toStored(q)],
+        ["ZADD", R.all, score, q.id],
+        ["ZADD", R.status("new"), score, q.id],
+      ]);
+      return { id: q.id };
+    },
+    async list({ status, limit = 200 } = {}) {
+      const [ids] = await redisPipeline(config, [["ZREVRANGE", status ? R.status(status) : R.all, 0, limit - 1]]);
+      if (!Array.isArray(ids) || ids.length === 0) return [];
+      const [values] = await redisPipeline(config, [["MGET", ...ids.map((id) => R.item(String(id)))]]);
+      return (Array.isArray(values) ? values : []).map(fromStored).filter((q): q is Inquiry => q !== null);
+    },
+    get: read,
+    async setStatus(id, status) {
+      if (!INQUIRY_STATUSES.includes(status)) return false;
+      const q = await read(id);
+      if (!q) return false;
+      const updated: Inquiry = { ...q, status, updatedAt: now() };
+      await redisTransaction(config, [
+        ["SET", R.item(id), toStored(updated)],
+        ...INQUIRY_STATUSES.filter((s) => s !== status).map((s) => ["ZREM", R.status(s), id]),
+        ["ZADD", R.status(status), q.createdAt.getTime(), id],
+      ]);
+      return true;
+    },
+    async remove(id) {
+      if (!UUID_RE.test(id)) return false;
+      const [deleted] = await redisTransaction(config, [
+        ["DEL", R.item(id)],
+        ["ZREM", R.all, id],
+        ...INQUIRY_STATUSES.map((s) => ["ZREM", R.status(s), id]),
+      ]);
+      return Number(deleted) > 0;
+    },
+    async counts() {
+      const results = await redisPipeline(
+        config,
+        INQUIRY_STATUSES.map((s) => ["ZCARD", R.status(s)]),
+      );
+      const out: Record<InquiryStatus, number> = { new: 0, replied: 0, closed: 0 };
+      INQUIRY_STATUSES.forEach((s, i) => (out[s] = Number(results[i] ?? 0)));
+      return out;
+    },
+  };
+}
+
 let store: InquiryStore | undefined;
 
-/** Shared store for this server instance, or null when no database is configured. */
+/** Shared store for this server instance, or null when no storage is configured. */
 export function getInquiryStore(): InquiryStore | null {
+  if (store) return store;
   const url = getDatabaseUrl();
-  if (!url) return null;
-  store ??= createPostgresStore(url);
-  return store;
+  if (url) return (store = createPostgresStore(url));
+  const redis = getRedisConfig();
+  if (redis) return (store = createRedisStore(redis));
+  return null;
 }

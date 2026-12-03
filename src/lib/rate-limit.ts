@@ -1,10 +1,11 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { getRedisConfig, redisPipeline, type RedisConfig } from "@/lib/redis";
 
 /**
  * Rate limiting suitable for serverless deployment.
  *
- * - If UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set, a shared
+ * - If Upstash Redis is configured (UPSTASH_REDIS_REST_* or KV_REST_API_*), a shared
  *   fixed-window counter in Upstash Redis is used (consistent across instances).
  * - Otherwise an in-memory limiter is used. On serverless platforms this is
  *   best-effort only (per warm instance); configure Upstash for production.
@@ -50,24 +51,17 @@ export function createMemoryRateLimiter(
   };
 }
 
-function createUpstashRateLimiter(url: string, token: string): RateLimiter {
+function createRedisRateLimiter(config: RedisConfig): RateLimiter {
   const { max, windowSeconds } = RATE_LIMIT;
   return async (identifier) => {
     const key = `ratelimit:contact:${hashIdentifier(identifier)}`;
-    const res = await fetch(`${url.replace(/\/+$/, "")}/pipeline`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify([
-        ["INCR", key],
-        ["EXPIRE", key, String(windowSeconds), "NX"],
-        ["TTL", key],
-      ]),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`Rate limit store responded ${res.status}`);
-    const data = (await res.json()) as { result: number }[];
-    const count = Number(data[0]?.result ?? 0);
-    const ttl = Number(data[2]?.result ?? windowSeconds);
+    const [countRaw, , ttlRaw] = await redisPipeline(config, [
+      ["INCR", key],
+      ["EXPIRE", key, windowSeconds, "NX"],
+      ["TTL", key],
+    ]);
+    const count = Number(countRaw ?? 0);
+    const ttl = Number(ttlRaw ?? windowSeconds);
     return {
       allowed: count <= max,
       remaining: Math.max(0, max - count),
@@ -79,9 +73,8 @@ function createUpstashRateLimiter(url: string, token: string): RateLimiter {
 let memoryLimiter: RateLimiter | undefined;
 
 export function getRateLimiter(): RateLimiter {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) return createUpstashRateLimiter(url, token);
+  const redis = getRedisConfig();
+  if (redis) return createRedisRateLimiter(redis);
   memoryLimiter ??= createMemoryRateLimiter();
   return memoryLimiter;
 }

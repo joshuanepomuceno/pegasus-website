@@ -22,8 +22,8 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin">["sear
   if (!store) {
     return (
       <p className="rounded-[var(--radius-card)] border border-border bg-surface p-6 leading-relaxed text-muted">
-        No database is connected. In Vercel, add a Postgres database (for example Neon from the Storage tab) so that{" "}
-        <code>DATABASE_URL</code> is set, then redeploy.
+        No database is connected. In Vercel → Storage, connect Upstash Redis or a Postgres database (such as Neon) to
+        this project, then redeploy.
       </p>
     );
   }

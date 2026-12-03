@@ -3,13 +3,13 @@ import { privacy } from "@/content/privacy";
 import { company } from "@/content/company";
 import { contactSchema, interestOptions, orgSizeOptions, requestTypeOptions, toFieldErrors, type ContactData, type FieldErrors } from "@/lib/validation";
 import type { RateLimiter } from "@/lib/rate-limit";
-import { getDatabaseUrl, type InquiryStore } from "@/lib/inquiries";
+import { getStorageKind, type InquiryStore } from "@/lib/inquiries";
 
 /**
  * Contact delivery configuration. All values are server-side only.
  *
  * Inquiries are delivered to at least one of:
- * - the database (DATABASE_URL or POSTGRES_URL), read in the private /admin page;
+ * - a database (Postgres via DATABASE_URL, or Upstash Redis), read in the private /admin page;
  * - email (CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and EMAIL_API_KEY through Resend).
  *
  * The form is enabled ONLY when CONTACT_FORM_ENABLED is "true", the privacy
@@ -31,12 +31,12 @@ export function getEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfi
 
 export function getContactConfig(env: NodeJS.ProcessEnv = process.env, privacyApproved = privacy.approved): ContactConfig {
   const reasons: string[] = [];
-  const database = Boolean(getDatabaseUrl(env));
+  const database = getStorageKind(env) !== null;
   const email = getEmailConfig(env);
   if (env.CONTACT_FORM_ENABLED !== "true") reasons.push("CONTACT_FORM_ENABLED is not \"true\"");
   if (!privacyApproved) reasons.push("privacy notice not approved (src/content/privacy.ts)");
   if (!database && !email) {
-    reasons.push("no delivery configured: set DATABASE_URL, or CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and EMAIL_API_KEY");
+    reasons.push("no delivery configured: connect a database (Postgres or Upstash Redis), or set CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and EMAIL_API_KEY");
   }
   if (reasons.length > 0) return { enabled: false, reasons };
   return { enabled: true, database, email };
