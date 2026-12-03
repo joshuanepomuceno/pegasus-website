@@ -7,11 +7,13 @@ export function CtaBanner({
   title,
   body,
   cta,
+  secondary,
 }: {
   id: string;
   title: string;
   body: string;
   cta: { label: string; href: string };
+  secondary?: { label: string; href: string };
 }) {
   return (
     <section aria-labelledby={id} className="on-dark relative overflow-hidden bg-blue text-white">
@@ -22,10 +24,15 @@ export function CtaBanner({
             {title}
           </h2>
           <p className="mt-4 text-lead text-blue-50">{body}</p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href={cta.href} variant="light" arrow>
               {cta.label}
             </ButtonLink>
+            {secondary ? (
+              <ButtonLink href={secondary.href} variant="outline-light">
+                {secondary.label}
+              </ButtonLink>
+            ) : null}
           </div>
         </div>
       </div>

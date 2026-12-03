@@ -1,33 +1,45 @@
 import "server-only";
 import { privacy } from "@/content/privacy";
 import { company } from "@/content/company";
-import { contactSchema, interestOptions, toFieldErrors, type ContactData, type FieldErrors } from "@/lib/validation";
+import { contactSchema, interestOptions, orgSizeOptions, requestTypeOptions, toFieldErrors, type ContactData, type FieldErrors } from "@/lib/validation";
 import type { RateLimiter } from "@/lib/rate-limit";
+import { getDatabaseUrl, type InquiryStore } from "@/lib/inquiries";
 
 /**
  * Contact delivery configuration. All values are server-side only.
  *
- * The form is enabled ONLY when every launch gate below passes. Otherwise the
+ * Inquiries are delivered to at least one of:
+ * - the database (DATABASE_URL or POSTGRES_URL), read in the private /admin page;
+ * - email (CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and EMAIL_API_KEY through Resend).
+ *
+ * The form is enabled ONLY when CONTACT_FORM_ENABLED is "true", the privacy
+ * notice is approved and at least one delivery is configured. Otherwise the
  * contact page shows a truthful "not yet open" notice and the API returns 503.
  */
+export type EmailConfig = { from: string; to: string[]; apiKey: string };
+
 export type ContactConfig =
-  | { enabled: true; from: string; to: string[]; apiKey: string }
+  | { enabled: true; database: boolean; email: EmailConfig | null }
   | { enabled: false; reasons: string[] };
+
+export function getEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfig | null {
+  if (!env.CONTACT_FROM_EMAIL || !env.CONTACT_TO_EMAIL || !env.EMAIL_API_KEY) return null;
+  const to = env.CONTACT_TO_EMAIL.split(",").map((s) => s.trim()).filter(Boolean);
+  if (to.length === 0) return null;
+  return { from: env.CONTACT_FROM_EMAIL, to, apiKey: env.EMAIL_API_KEY };
+}
 
 export function getContactConfig(env: NodeJS.ProcessEnv = process.env, privacyApproved = privacy.approved): ContactConfig {
   const reasons: string[] = [];
+  const database = Boolean(getDatabaseUrl(env));
+  const email = getEmailConfig(env);
   if (env.CONTACT_FORM_ENABLED !== "true") reasons.push("CONTACT_FORM_ENABLED is not \"true\"");
   if (!privacyApproved) reasons.push("privacy notice not approved (src/content/privacy.ts)");
-  if (!env.CONTACT_FROM_EMAIL) reasons.push("CONTACT_FROM_EMAIL missing");
-  if (!env.CONTACT_TO_EMAIL) reasons.push("CONTACT_TO_EMAIL missing");
-  if (!env.EMAIL_API_KEY) reasons.push("EMAIL_API_KEY missing");
+  if (!database && !email) {
+    reasons.push("no delivery configured: set DATABASE_URL, or CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and EMAIL_API_KEY");
+  }
   if (reasons.length > 0) return { enabled: false, reasons };
-  return {
-    enabled: true,
-    from: env.CONTACT_FROM_EMAIL!,
-    to: env.CONTACT_TO_EMAIL!.split(",").map((s) => s.trim()).filter(Boolean),
-    apiKey: env.EMAIL_API_KEY!,
-  };
+  return { enabled: true, database, email };
 }
 
 export function isContactFormEnabled(): boolean {
@@ -73,15 +85,19 @@ function stripLineBreaks(value: string): string {
 
 export function buildInquiryEmail(data: ContactData, from: string, to: string[]): EmailMessage {
   const interestLabel = interestOptions.find((o) => o.value === data.interest)?.label ?? data.interest;
+  const kind = data.requestType === "quote" ? "Quote request" : "Inquiry";
+  const sizeLabel = orgSizeOptions.find((o) => o.value === data.orgSize)?.label;
   return {
     from,
     to,
     replyTo: data.email,
-    subject: stripLineBreaks(`[${company.displayName} website] ${interestLabel} inquiry from ${data.name}`).slice(0, 200),
+    subject: stripLineBreaks(`[${company.displayName} website] ${kind}: ${interestLabel} — ${data.name}`).slice(0, 200),
     text: [
+      `Request: ${requestTypeOptions.find((o) => o.value === data.requestType)?.label ?? data.requestType}`,
       `Name: ${data.name}`,
       `Email: ${data.email}`,
       `Organization: ${data.organization || "—"}`,
+      `Organization size: ${sizeLabel ?? "—"}`,
       `Interest: ${interestLabel}`,
       `Privacy notice acknowledged: yes`,
       "",
@@ -101,7 +117,13 @@ export type SubmissionResult = {
 
 export async function handleContactSubmission(
   payload: unknown,
-  ctx: { config: ContactConfig; clientId: string; rateLimit: RateLimiter; send?: EmailSender },
+  ctx: {
+    config: ContactConfig;
+    clientId: string;
+    rateLimit: RateLimiter;
+    store?: InquiryStore | null;
+    send?: EmailSender;
+  },
 ): Promise<SubmissionResult> {
   if (!ctx.config.enabled) {
     return {
@@ -143,15 +165,37 @@ export async function handleContactSubmission(
     };
   }
 
-  const send = ctx.send ?? createResendSender(ctx.config.apiKey);
-  try {
-    await send(buildInquiryEmail(parsed.data, ctx.config.from, ctx.config.to));
-  } catch (error) {
-    console.error("[contact] delivery failed:", error instanceof Error ? error.message : "unknown error");
-    return {
-      status: 502,
-      body: { ok: false, error: "We couldn't send your message. Please try again later." },
-    };
+  const failed: SubmissionResult = {
+    status: 502,
+    body: { ok: false, error: "We couldn't send your message. Please try again later." },
+  };
+
+  // 1. Save to the database (the record of truth when configured).
+  let saved = false;
+  if (ctx.config.database) {
+    if (!ctx.store) {
+      console.error("[contact] database configured but no store available");
+      return failed;
+    }
+    try {
+      await ctx.store.create(parsed.data);
+      saved = true;
+    } catch (error) {
+      console.error("[contact] database save failed:", error instanceof Error ? error.name : "unknown error");
+      return failed;
+    }
+  }
+
+  // 2. Email notification. Required only when there is no database.
+  const email = ctx.config.email;
+  if (email) {
+    const send = ctx.send ?? createResendSender(email.apiKey);
+    try {
+      await send(buildInquiryEmail(parsed.data, email.from, email.to));
+    } catch (error) {
+      console.error("[contact] email delivery failed:", error instanceof Error ? error.message : "unknown error");
+      if (!saved) return failed;
+    }
   }
 
   return { status: 200, body: { ok: true } };

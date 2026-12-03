@@ -22,8 +22,11 @@ export default function SolutionsPage() {
         title="Practical technology for evolving organizations."
         lead="Our base applications cover the essentials. We then tailor them, build custom modules and set them up on-site where needed, so the software fits the way your organization works."
       >
-        <div className="mt-8">
-          <ButtonLink href="/contact?interest=solutions" variant="light" arrow>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href="/contact?interest=solutions&type=quote" variant="light" arrow>
+            Request a quote
+          </ButtonLink>
+          <ButtonLink href="/contact?interest=solutions" variant="outline-light">
             Discuss your requirements
           </ButtonLink>
         </div>
@@ -60,7 +63,8 @@ export default function SolutionsPage() {
         id="solutions-cta-title"
         title="Have a requirement in mind?"
         body="Share a short description of your organization and the problem you are trying to solve."
-        cta={{ label: "Discuss your requirements", href: "/contact?interest=solutions" }}
+        cta={{ label: "Request a quote", href: "/contact?interest=solutions&type=quote" }}
+        secondary={{ label: "Discuss your requirements", href: "/contact?interest=solutions" }}
       />
     </>
   );

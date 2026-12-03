@@ -8,16 +8,34 @@ import {
   contactSchema,
   interestOptions,
   LIMITS,
+  orgSizeOptions,
   parseInterestParam,
+  parseRequestTypeParam,
+  requestTypeOptions,
   toFieldErrors,
   type ContactField,
   type FieldErrors,
   type Interest,
+  type RequestType,
 } from "@/lib/validation";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-const fieldOrder: ContactField[] = ["name", "email", "organization", "interest", "message", "privacyAcknowledged"];
+const fieldOrder: ContactField[] = [
+  "requestType",
+  "name",
+  "email",
+  "organization",
+  "orgSize",
+  "interest",
+  "message",
+  "privacyAcknowledged",
+];
+
+const requestTypeHints: Record<RequestType, string> = {
+  quote: "Pricing for a Pegasus application, tailoring or on-site setup",
+  inquiry: "Anything else about our products, partnerships or company",
+};
 
 const inputClass =
   "mt-2 block w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-400 transition-colors duration-150 focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/30";
@@ -32,8 +50,15 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function ContactForm({ initialInterest }: { initialInterest?: Interest }) {
+export function ContactForm({
+  initialInterest,
+  initialRequestType = "inquiry",
+}: {
+  initialInterest?: Interest;
+  initialRequestType?: RequestType;
+}) {
   const [status, setStatus] = useState<Status>("idle");
+  const [requestType, setRequestType] = useState<RequestType>(initialRequestType);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -50,6 +75,8 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
     if (status === "submitting") return;
     const form = new FormData(event.currentTarget);
     const payload = {
+      requestType: String(form.get("requestType") ?? ""),
+      orgSize: String(form.get("orgSize") ?? ""),
       name: String(form.get("name") ?? ""),
       email: String(form.get("email") ?? ""),
       organization: String(form.get("organization") ?? ""),
@@ -109,10 +136,10 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
       <div role="status" className="rounded-[var(--radius-card)] border border-emerald-200 bg-emerald-50 p-8">
         <CheckCircle2 aria-hidden="true" className="size-8 text-emerald-700" />
         <h2 ref={successRef} tabIndex={-1} className="mt-4 text-2xl font-semibold text-ink focus:outline-none">
-          Thank you — your message has been sent.
+          {requestType === "quote" ? "Thank you — your quote request has been sent." : "Thank you — your message has been sent."}
         </h2>
         <p className="mt-3 text-muted">
-          We have received your inquiry and will reply to the email address you provided.
+          We have received it and will reply to the email address you provided.
         </p>
       </div>
     );
@@ -136,6 +163,34 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           <p>{formError}</p>
         </div>
       ) : null}
+
+      <fieldset aria-describedby={describe("requestType")}>
+        <legend className="text-sm font-semibold text-ink">I&apos;d like to…</legend>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          {requestTypeOptions.map((option) => (
+            <label
+              key={option.value}
+              className={`flex cursor-pointer gap-3 rounded-lg border bg-white p-4 transition-colors has-[:checked]:border-blue has-[:checked]:bg-blue-50/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue/40 ${
+                errors.requestType ? "border-red-600" : "border-slate-300"
+              }`}
+            >
+              <input
+                type="radio"
+                name="requestType"
+                value={option.value}
+                checked={requestType === option.value}
+                onChange={() => setRequestType(option.value)}
+                className="mt-0.5 size-4 shrink-0 accent-blue"
+              />
+              <span>
+                <span className="block font-semibold text-ink">{option.label}</span>
+                <span className="mt-0.5 block text-sm text-muted">{requestTypeHints[option.value]}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <FieldError id="requestType-error" message={errors.requestType} />
+      </fieldset>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
@@ -193,29 +248,51 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           <FieldError id="organization-error" message={errors.organization} />
         </div>
         <div>
-          <label htmlFor="interest" className="text-sm font-semibold text-ink">
-            Inquiry about
+          <label htmlFor="orgSize" className="text-sm font-semibold text-ink">
+            Organization size <span className="font-normal text-muted">(optional)</span>
           </label>
           <select
-            id="interest"
-            name="interest"
-            required
-            defaultValue={initialInterest ?? ""}
-            aria-invalid={errors.interest ? true : undefined}
-            aria-describedby={describe("interest")}
-            className={`${inputClass} ${border("interest")}`}
+            id="orgSize"
+            name="orgSize"
+            defaultValue=""
+            aria-invalid={errors.orgSize ? true : undefined}
+            aria-describedby={describe("orgSize")}
+            className={`${inputClass} ${border("orgSize")}`}
           >
-            <option value="" disabled>
-              Select a topic
-            </option>
-            {interestOptions.map((option) => (
+            <option value="">Prefer not to say</option>
+            {orgSizeOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
           </select>
-          <FieldError id="interest-error" message={errors.interest} />
+          <FieldError id="orgSize-error" message={errors.orgSize} />
         </div>
+      </div>
+
+      <div>
+        <label htmlFor="interest" className="text-sm font-semibold text-ink">
+          {requestType === "quote" ? "Quote for" : "Inquiry about"}
+        </label>
+        <select
+          id="interest"
+          name="interest"
+          required
+          defaultValue={initialInterest ?? ""}
+          aria-invalid={errors.interest ? true : undefined}
+          aria-describedby={describe("interest")}
+          className={`${inputClass} ${border("interest")}`}
+        >
+          <option value="" disabled>
+            Select a topic
+          </option>
+          {interestOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <FieldError id="interest-error" message={errors.interest} />
       </div>
 
       <div>
@@ -233,6 +310,9 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           className={`${inputClass} ${border("message")} resize-y`}
         />
         <p id="message-hint" className="mt-2 text-sm text-muted">
+          {requestType === "quote"
+            ? "Tell us about your team, the workflows you want to cover and any custom modules or on-site setup you need. "
+            : null}
           Please don’t include passwords, ID numbers or other sensitive personal information.
         </p>
         <FieldError id="message-error" message={errors.message} />
@@ -273,7 +353,7 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue px-6 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : null}
-          {submitting ? "Sending…" : "Send message"}
+          {submitting ? "Sending…" : requestType === "quote" ? "Request a quote" : "Send message"}
         </button>
         <p aria-live="polite" className="sr-only">
           {submitting ? "Sending your message." : ""}
@@ -283,9 +363,16 @@ export function ContactForm({ initialInterest }: { initialInterest?: Interest })
   );
 }
 
-/** Reads ?interest= and preselects it when it is a known option. */
+/** Reads ?interest= and ?type= and preselects them when they are known options. */
 export function ContactFormFromParams() {
   const params = useSearchParams();
   const interest = parseInterestParam(params.get("interest"));
-  return <ContactForm key={interest ?? "none"} initialInterest={interest} />;
+  const requestType = parseRequestTypeParam(params.get("type"));
+  return (
+    <ContactForm
+      key={`${interest ?? "none"}-${requestType ?? "none"}`}
+      initialInterest={interest}
+      initialRequestType={requestType}
+    />
+  );
 }

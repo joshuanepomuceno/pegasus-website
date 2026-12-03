@@ -147,6 +147,34 @@ test.describe("contact (default: not configured)", () => {
   });
 });
 
+test.describe("quote requests", () => {
+  test("product pages link to a preselected quote request", async ({ page }) => {
+    await page.goto("/products/hermes");
+    const quote = page.getByRole("link", { name: "Request a quote" }).first();
+    await expect(quote).toHaveAttribute("href", "/contact?interest=hermes&type=quote");
+  });
+
+  test("the sports venture has no quote link", async ({ page }) => {
+    await page.goto("/products/tarapickle");
+    await expect(page.getByRole("link", { name: "Request a quote" })).toHaveCount(0);
+  });
+});
+
+test.describe("admin (default: not configured)", () => {
+  test("is noindex, uncached and locked", async ({ page, request }) => {
+    const res = await request.get("/admin");
+    expect(res.headers()["x-robots-tag"]).toContain("noindex");
+    expect(res.headers()["cache-control"]).toContain("no-store");
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page.getByText(/admin area is not configured/)).toBeVisible();
+  });
+
+  test("is not in the sitemap", async ({ request }) => {
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/admin");
+  });
+});
+
 test.describe("SEO files", () => {
   test("robots.txt blocks crawling in preview mode and sitemap lists launch routes", async ({ request }) => {
     expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \//);

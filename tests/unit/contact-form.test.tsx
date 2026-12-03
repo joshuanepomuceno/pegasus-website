@@ -22,6 +22,21 @@ describe("ContactForm", () => {
     expect(screen.getByLabelText<HTMLSelectElement>("Inquiry about").value).toBe("tarapickle");
   });
 
+  it("preselects a quote request and adapts the labels", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<ContactForm initialInterest="hermes" initialRequestType="quote" />);
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: /Request a quote/ }).checked).toBe(true);
+    expect(screen.getByLabelText<HTMLSelectElement>("Quote for").value).toBe("hermes");
+    await user.selectOptions(screen.getByLabelText(/Organization size/), "11-50");
+    await fillValid(user);
+    await user.click(screen.getByRole("button", { name: "Request a quote" }));
+    expect(await screen.findByText("Thank you — your quote request has been sent.")).toBeTruthy();
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body).toMatchObject({ requestType: "quote", orgSize: "11-50", interest: "hermes" });
+  });
+
   it("shows accessible errors for invalid input without calling the API", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

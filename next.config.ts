@@ -22,7 +22,16 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    const headers = [{ source: "/:path*", headers: securityHeaders }];
+    const headers = [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
     // Belt-and-braces: never let Vercel preview deployments be indexed.
     if (process.env.VERCEL_ENV === "preview") {
       headers.push({ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] });

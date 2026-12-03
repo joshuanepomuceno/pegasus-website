@@ -15,6 +15,22 @@ export const interestOptions = [
 
 export type Interest = (typeof interestOptions)[number]["value"];
 
+export const requestTypeOptions = [
+  { value: "quote", label: "Request a quote" },
+  { value: "inquiry", label: "Ask a question" },
+] as const;
+
+export type RequestType = (typeof requestTypeOptions)[number]["value"];
+
+export const orgSizeOptions = [
+  { value: "1-10", label: "1–10 people" },
+  { value: "11-50", label: "11–50 people" },
+  { value: "51-200", label: "51–200 people" },
+  { value: "201+", label: "More than 200 people" },
+] as const;
+
+export type OrgSize = (typeof orgSizeOptions)[number]["value"];
+
 const interestValues = interestOptions.map((o) => o.value) as [Interest, ...Interest[]];
 
 export const LIMITS = {
@@ -25,6 +41,13 @@ export const LIMITS = {
   message: 4000,
 } as const;
 
+/** Returns the request type if the query value is a known option, else undefined. */
+export function parseRequestTypeParam(value: unknown): RequestType | undefined {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim().toLowerCase();
+  return requestTypeOptions.some((o) => o.value === normalized) ? (normalized as RequestType) : undefined;
+}
+
 /** Returns the interest if the query value is a known option, else undefined. */
 export function parseInterestParam(value: unknown): Interest | undefined {
   if (typeof value !== "string") return undefined;
@@ -34,7 +57,11 @@ export function parseInterestParam(value: unknown): Interest | undefined {
     : undefined;
 }
 
+const requestTypeValues = requestTypeOptions.map((o) => o.value) as [RequestType, ...RequestType[]];
+const orgSizeValues = orgSizeOptions.map((o) => o.value) as [OrgSize, ...OrgSize[]];
+
 export const contactSchema = z.object({
+  requestType: z.enum(requestTypeValues, { error: "Please choose whether you need a quote or have a question." }),
   name: z
     .string({ error: "Please enter your name." })
     .trim()
@@ -52,6 +79,10 @@ export const contactSchema = z.object({
     .max(LIMITS.organization, {
       error: `Organization must be ${LIMITS.organization} characters or fewer.`,
     })
+    .optional()
+    .default(""),
+  orgSize: z
+    .union([z.enum(orgSizeValues, { error: "Please choose an organization size from the list." }), z.literal("")])
     .optional()
     .default(""),
   interest: z.enum(interestValues, { error: "Please choose what your inquiry is about." }),

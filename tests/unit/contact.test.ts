@@ -1,9 +1,29 @@
 import { describe, expect, it, vi } from "vitest";
 import { getContactConfig, handleContactSubmission, type ContactConfig } from "@/lib/contact";
 import { createMemoryRateLimiter } from "@/lib/rate-limit";
+import type { InquiryStore } from "@/lib/inquiries";
+import type { ContactData } from "@/lib/validation";
 
-const enabled: ContactConfig = { enabled: true, from: "web@example.com", to: ["team@example.com"], apiKey: "test" };
+const emailConfig = { from: "web@example.com", to: ["team@example.com"], apiKey: "test" };
+const enabled: ContactConfig = { enabled: true, database: false, email: emailConfig };
+const withDatabase: ContactConfig = { enabled: true, database: true, email: null };
+const withBoth: ContactConfig = { enabled: true, database: true, email: emailConfig };
+
+function memoryStore(fail = false) {
+  const saved: ContactData[] = [];
+  const store = {
+    create: vi.fn(async (data: ContactData) => {
+      if (fail) throw new Error("connection refused");
+      saved.push(data);
+      return { id: String(saved.length) };
+    }),
+  } as unknown as InquiryStore;
+  return { store, saved };
+}
+
 const valid = {
+  requestType: "quote",
+  orgSize: "11-50",
   name: "Maria",
   email: "maria@example.com",
   organization: "Acme",
@@ -31,7 +51,19 @@ describe("getContactConfig", () => {
   });
   it("enables when every gate passes", () => {
     const config = getContactConfig(env, true);
-    expect(config).toMatchObject({ enabled: true, to: ["b@example.com", "c@example.com"] });
+    expect(config).toMatchObject({ enabled: true, database: false, email: { to: ["b@example.com", "c@example.com"] } });
+  });
+  it("enables with only a database configured", () => {
+    const config = getContactConfig(
+      { CONTACT_FORM_ENABLED: "true", DATABASE_URL: "postgres://x" } as unknown as NodeJS.ProcessEnv,
+      true,
+    );
+    expect(config).toEqual({ enabled: true, database: true, email: null });
+  });
+  it("stays disabled without any delivery", () => {
+    const config = getContactConfig({ CONTACT_FORM_ENABLED: "true" } as unknown as NodeJS.ProcessEnv, true);
+    expect(config.enabled).toBe(false);
+    if (!config.enabled) expect(config.reasons.join()).toMatch(/no delivery/);
   });
 });
 
@@ -73,7 +105,47 @@ describe("handleContactSubmission", () => {
     expect(message.replyTo).toBe("maria@example.com");
     expect(message.to).toEqual(["team@example.com"]);
     expect(message.subject).toContain("Pegasus Hephaestus");
+    expect(message.subject).toContain("Quote request");
     expect(message.text).toContain(valid.message);
+    expect(message.text).toContain("11–50 people");
+  });
+
+  it("saves the inquiry to the database", async () => {
+    const { store, saved } = memoryStore();
+    const res = await handleContactSubmission(valid, { config: withDatabase, clientId: "1", rateLimit: allow, store });
+    expect(res.status).toBe(200);
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ requestType: "quote", orgSize: "11-50", email: "maria@example.com" });
+  });
+
+  it("returns 502 when the database save fails, without logging the message", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { store } = memoryStore(true);
+    const send = vi.fn().mockResolvedValue(undefined);
+    const res = await handleContactSubmission(valid, { config: withBoth, clientId: "1", rateLimit: allow, store, send });
+    expect(res.status).toBe(502);
+    expect(send).not.toHaveBeenCalled();
+    expect(JSON.stringify(errorSpy.mock.calls)).not.toContain(valid.message);
+    errorSpy.mockRestore();
+  });
+
+  it("still succeeds when saved but the email notification fails", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { store, saved } = memoryStore();
+    const send = vi.fn().mockRejectedValue(new Error("provider down"));
+    const res = await handleContactSubmission(valid, { config: withBoth, clientId: "1", rateLimit: allow, store, send });
+    expect(res.status).toBe(200);
+    expect(saved).toHaveLength(1);
+    errorSpy.mockRestore();
+  });
+
+  it("does not save honeypot submissions", async () => {
+    const { store, saved } = memoryStore();
+    const res = await handleContactSubmission({ ...valid, website: "x" }, {
+      config: withDatabase, clientId: "1", rateLimit: allow, store,
+    });
+    expect(res.status).toBe(200);
+    expect(saved).toHaveLength(0);
   });
 
   it("returns 502 and no success when delivery fails", async () => {

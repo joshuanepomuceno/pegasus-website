@@ -34,8 +34,8 @@ export default function HomePage() {
               <ButtonLink href="/products" variant="light" arrow>
                 Explore our products
               </ButtonLink>
-              <ButtonLink href="/contact" variant="outline-light">
-                Work with us
+              <ButtonLink href="/contact?type=quote" variant="outline-light">
+                Request a quote
               </ButtonLink>
             </div>
           </div>
@@ -110,7 +110,8 @@ export default function HomePage() {
         id="final-cta-title"
         title="Have a problem worth solving?"
         body="Tell us what you are building, what your organization needs, or how you would like to collaborate."
-        cta={{ label: "Start a conversation", href: "/contact" }}
+        cta={{ label: "Request a quote", href: "/contact?type=quote" }}
+        secondary={{ label: "Ask a question", href: "/contact" }}
       />
     </>
   );

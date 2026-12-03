@@ -34,6 +34,8 @@ export type Product = {
   category: string;
   href: string;
   inquiryHref: string;
+  /** Quote request link for the business applications; null for ventures. */
+  quoteHref: string | null;
   inquiryLabel: string;
   cardCta: string;
   /**
@@ -67,6 +69,7 @@ export const products: Record<ProductSlug, Product> = {
     category: "Sports venture",
     href: "/products/tarapickle",
     inquiryHref: "/contact?interest=tarapickle",
+    quoteHref: null,
     inquiryLabel: "Inquire about TaraPickle",
     cardCta: "Discover TaraPickle",
     accent: { primary: "#0A7E45", secondary: "#00A3E0", deep: "#123126", provisional: false },
@@ -156,6 +159,7 @@ export const products: Record<ProductSlug, Product> = {
     category: "Content management",
     href: "/products/olympus",
     inquiryHref: "/contact?interest=olympus",
+    quoteHref: "/contact?interest=olympus&type=quote",
     inquiryLabel: "Inquire about Olympus",
     cardCta: "Discover Olympus",
     accent: { primary: "#4F46E5", secondary: "#C7D2FE", deep: "#211E4E", provisional: true },
@@ -207,6 +211,7 @@ export const products: Record<ProductSlug, Product> = {
     category: "Project management",
     href: "/products/ares",
     inquiryHref: "/contact?interest=ares",
+    quoteHref: "/contact?interest=ares&type=quote",
     inquiryLabel: "Inquire about Ares",
     cardCta: "Discover Ares",
     accent: { primary: "#B91C1C", secondary: "#FECACA", deep: "#3F1518", provisional: true },
@@ -258,6 +263,7 @@ export const products: Record<ProductSlug, Product> = {
     category: "HR information system",
     href: "/products/hephaestus",
     inquiryHref: "/contact?interest=hephaestus",
+    quoteHref: "/contact?interest=hephaestus&type=quote",
     inquiryLabel: "Inquire about Hephaestus",
     cardCta: "Discover Hephaestus",
     accent: { primary: "#2563EB", secondary: "#93C5FD", deep: "#142B49", provisional: true },
@@ -326,6 +332,7 @@ export const products: Record<ProductSlug, Product> = {
     category: "Accounting and CRM",
     href: "/products/hermes",
     inquiryHref: "/contact?interest=hermes",
+    quoteHref: "/contact?interest=hermes&type=quote",
     inquiryLabel: "Inquire about Hermes",
     cardCta: "Discover Hermes",
     accent: { primary: "#0F766E", secondary: "#99F6E4", deep: "#0E3433", provisional: true },

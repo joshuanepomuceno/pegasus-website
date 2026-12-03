@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getContactConfig, handleContactSubmission } from "@/lib/contact";
 import { getRateLimiter } from "@/lib/rate-limit";
+import { getInquiryStore } from "@/lib/inquiries";
 
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
     config: getContactConfig(),
     clientId: clientIdentifier(request),
     rateLimit: getRateLimiter(),
+    store: getInquiryStore(),
   });
 
   return NextResponse.json(result.body, {

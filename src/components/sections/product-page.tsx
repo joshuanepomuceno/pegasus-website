@@ -36,10 +36,21 @@ export function ProductPage({ product }: { product: Product }) {
             </div>
             <h1 className="mt-4 text-h1 font-semibold text-balance">{page.h1}</h1>
             <p className="mt-5 max-w-xl text-lead text-slate-200">{page.intro}</p>
-            <div className="mt-8">
-              <ButtonLink href={product.inquiryHref} variant="light">
-                {product.inquiryLabel}
-              </ButtonLink>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              {product.quoteHref ? (
+                <>
+                  <ButtonLink href={product.quoteHref} variant="light" arrow>
+                    Request a quote
+                  </ButtonLink>
+                  <ButtonLink href={product.inquiryHref} variant="outline-light">
+                    Ask a question
+                  </ButtonLink>
+                </>
+              ) : (
+                <ButtonLink href={product.inquiryHref} variant="light">
+                  {product.inquiryLabel}
+                </ButtonLink>
+              )}
             </div>
           </div>
           <figure>
@@ -117,12 +128,27 @@ export function ProductPage({ product }: { product: Product }) {
               Interested in {product.name}?
             </h2>
             <p className="mt-3 text-lead text-slate-300">
-              Tell us about your organization or community and what you would like to see.
+              {product.quoteHref
+                ? "Tell us about your organization and how you work. We will come back with a quote for the base application, any tailoring or custom modules, and on-site setup."
+                : "Tell us about your organization or community and what you would like to see."}
             </p>
           </div>
-          <ButtonLink href={product.inquiryHref} variant="light" arrow className="shrink-0">
-            {product.inquiryLabel}
-          </ButtonLink>
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            {product.quoteHref ? (
+              <>
+                <ButtonLink href={product.quoteHref} variant="light" arrow>
+                  Request a quote
+                </ButtonLink>
+                <ButtonLink href={product.inquiryHref} variant="outline-light">
+                  {product.inquiryLabel}
+                </ButtonLink>
+              </>
+            ) : (
+              <ButtonLink href={product.inquiryHref} variant="light" arrow>
+                {product.inquiryLabel}
+              </ButtonLink>
+            )}
+          </div>
         </div>
       </section>
     </>

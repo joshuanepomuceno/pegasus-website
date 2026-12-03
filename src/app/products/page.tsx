@@ -32,7 +32,8 @@ export default function ProductsPage() {
         id="products-cta-title"
         title="Want to follow a product’s progress?"
         body="Let us know which product interests you and how you might use it."
-        cta={{ label: "Get in touch", href: "/contact" }}
+        cta={{ label: "Request a quote", href: "/contact?type=quote" }}
+        secondary={{ label: "Get in touch", href: "/contact" }}
       />
     </>
   );

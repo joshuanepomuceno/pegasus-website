@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { contactSchema, parseInterestParam, toFieldErrors } from "@/lib/validation";
+import { contactSchema, parseInterestParam, parseRequestTypeParam, toFieldErrors } from "@/lib/validation";
 
 const valid = {
+  requestType: "inquiry",
   name: "Juan dela Cruz",
   email: "juan@example.com",
   organization: "",
@@ -38,6 +39,14 @@ describe("contactSchema", () => {
     expect(contactSchema.safeParse({ ...valid, message: "x".repeat(4001) }).success).toBe(false);
   });
 
+  it("requires a known request type and accepts an optional organization size", () => {
+    expect(contactSchema.safeParse({ ...valid, requestType: "spam" }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...valid, requestType: undefined }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...valid, orgSize: "11-50" }).success).toBe(true);
+    expect(contactSchema.safeParse({ ...valid, orgSize: "" }).success).toBe(true);
+    expect(contactSchema.safeParse({ ...valid, orgSize: "huge" }).success).toBe(false);
+  });
+
   it("rejects a filled honeypot", () => {
     expect(contactSchema.safeParse({ ...valid, website: "spam" }).success).toBe(false);
   });
@@ -52,5 +61,14 @@ describe("parseInterestParam", () => {
     expect(parseInterestParam("<script>")).toBeUndefined();
     expect(parseInterestParam(null)).toBeUndefined();
     expect(parseInterestParam(["tarapickle"])).toBeUndefined();
+  });
+});
+
+describe("parseRequestTypeParam", () => {
+  it("accepts quote and inquiry only", () => {
+    expect(parseRequestTypeParam("Quote")).toBe("quote");
+    expect(parseRequestTypeParam("inquiry")).toBe("inquiry");
+    expect(parseRequestTypeParam("other")).toBeUndefined();
+    expect(parseRequestTypeParam(null)).toBeUndefined();
   });
 });
