@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Business card — Steven Nichole Guiao</title>
+<style>
+  @page { size: 3.5in 2in; margin: 0; }
+  :root { --ink:#101828; --navy:#142b49; --navy-800:#1c3a61; --blue:#2563eb; --light-blue:#93c5fd; --muted:#475569; --border:#e2e8f0; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Inter", "Geist", system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card { width: 3.5in; height: 2in; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+  .card:last-child { page-break-after: auto; break-after: auto; }
+
+  /* Front */
+  .front { background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.12in; }
+  .front .grid { position: absolute; inset: 0; background-image:
+      linear-gradient(rgba(147,197,253,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(147,197,253,.08) 1px, transparent 1px);
+    background-size: 0.125in 0.125in; }
+  .front .mark { width: 0.62in; height: 0.62in; position: relative; }
+  .front .word { position: relative; font-size: 15pt; font-weight: 600; letter-spacing: -0.02em; }
+  .front .tag { position: relative; font-size: 6.5pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--light-blue); }
+
+  /* Back */
+  .back { background: #fff; color: var(--ink); padding: 0.22in 0.24in; display: flex; flex-direction: column; justify-content: space-between; }
+  .back .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0.06in; background: linear-gradient(var(--light-blue), var(--blue) 50%, var(--navy)); }
+  .back .corner { position: absolute; right: -0.35in; bottom: -0.35in; width: 1.3in; height: 1.3in; opacity: .06; }
+  .back .name { font-size: 12.5pt; font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  .back .role { margin-top: 0.05in; font-size: 7.5pt; font-weight: 500; color: var(--blue); letter-spacing: 0.06em; text-transform: uppercase; }
+  .back .rule { width: 0.4in; height: 1.5px; background: var(--navy); margin-top: 0.1in; }
+  .back .co { display: flex; align-items: center; gap: 0.07in; }
+  .back .co svg { width: 0.22in; height: 0.22in; }
+  .back .co b { font-size: 8pt; font-weight: 600; display: block; }
+  .back .co span { font-size: 6pt; color: var(--muted); display: block; margin-top: 1px; }
+
+  @media screen { body { background: #e5e7eb; padding: 24px; display: grid; gap: 24px; justify-content: center; }
+    .card { box-shadow: 0 6px 24px rgba(16,24,40,.18); border-radius: 6px; } }
+</style>
+</head>
+<body>
+  <!-- Logo mark copied from public/brand/logo-mark-placeholder.svg (site placeholder, not an approved logo) -->
+  <section class="card front">
+    <div class="grid"></div>
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1c3a61"/><path d="M7 22 L16 8 L18.5 12 L12 22 Z" fill="#93C5FD"/><path d="M13.5 22 L19.5 12.5 L22 16.5 L18.5 22 Z" fill="#FFFFFF"/><path d="M20 22 L23 17.5 L25 22 Z" fill="#2563EB"/></svg>
+    <div class="word">Pegasus Systems</div>
+    <div class="tag">Technology built with purpose</div>
+  </section>
+
+  <section class="card back">
+    <div class="bar"></div>
+    <svg class="corner" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 22 L16 8 L18.5 12 L12 22 Z" fill="#142B49"/><path d="M13.5 22 L19.5 12.5 L22 16.5 L18.5 22 Z" fill="#142B49"/><path d="M20 22 L23 17.5 L25 22 Z" fill="#142B49"/></svg>
+    <div>
+      <div class="name">Steven Nichole Guiao</div>
+      <div class="role">Chief Operating Officer</div>
+      <div class="rule"></div>
+    </div>
+    <div class="co">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#142B49"/><path d="M7 22 L16 8 L18.5 12 L12 22 Z" fill="#93C5FD"/><path d="M13.5 22 L19.5 12.5 L22 16.5 L18.5 22 Z" fill="#FFFFFF"/><path d="M20 22 L23 17.5 L25 22 Z" fill="#2563EB"/></svg>
+      <div><b>Pegasus Systems</b><span>Business software for SMEs · Built in the Philippines</span></div>
+    </div>
+  </section>
+</body>
+</html>
