@@ -1,5 +1,5 @@
 import "server-only";
-import { privacy } from "@/content/privacy";
+import { isPrivacyNoticePublishable } from "@/content/privacy";
 import { company } from "@/content/company";
 import { contactSchema, interestOptions, orgSizeOptions, requestTypeOptions, toFieldErrors, type ContactData, type FieldErrors } from "@/lib/validation";
 import type { RateLimiter } from "@/lib/rate-limit";
@@ -29,12 +29,12 @@ export function getEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfi
   return { from: env.CONTACT_FROM_EMAIL, to, apiKey: env.EMAIL_API_KEY };
 }
 
-export function getContactConfig(env: NodeJS.ProcessEnv = process.env, privacyApproved = privacy.approved): ContactConfig {
+export function getContactConfig(env: NodeJS.ProcessEnv = process.env, privacyApproved = isPrivacyNoticePublishable()): ContactConfig {
   const reasons: string[] = [];
   const database = getStorageKind(env) !== null;
   const email = getEmailConfig(env);
   if (env.CONTACT_FORM_ENABLED !== "true") reasons.push("CONTACT_FORM_ENABLED is not \"true\"");
-  if (!privacyApproved) reasons.push("privacy notice not approved (src/content/privacy.ts)");
+  if (!privacyApproved) reasons.push("privacy notice not approved or has [TO CONFIRM] placeholders (src/content/privacy.ts)");
   if (!database && !email) {
     reasons.push("no delivery configured: connect a database (Postgres or Upstash Redis), or set CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL and EMAIL_API_KEY");
   }

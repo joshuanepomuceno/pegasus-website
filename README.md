@@ -102,7 +102,7 @@ Visitors choose **Request a quote** or **Ask a question**. Product pages, the So
 The form is enabled only when all of these are true:
 1. `CONTACT_FORM_ENABLED=true`
 2. At least one delivery is configured: a database (Redis or `DATABASE_URL`), and/or `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` and `EMAIL_API_KEY`
-3. `privacy.approved` is `true` in `src/content/privacy.ts`
+3. `privacy.approved` is `true` in `src/content/privacy.ts` and the notice has no `[TO CONFIRM]` placeholders left
 
 Until then, `/contact` shows a truthful "not open yet" notice and `POST /api/contact` returns `503`.
 
@@ -150,7 +150,7 @@ These are tracked internally and are not shown as placeholder content on the sit
 - [ ] Approved service offerings on `/solutions`, plus employment/IP conflict safeguards
 - [ ] Current status of every product (TaraPickle, Olympus, Ares, Hephaestus, Hermes); provisional accents for the Pegasus business products; real product screenshots (current previews are labelled illustrations)
 - [ ] Leadership publication consent
-- [ ] Privacy notice: controller, contact, retention and rights, reviewed under the Data Privacy Act of 2012 (RA 10173). It should say that inquiries are stored in a database (and where it is hosted), who can read them, and how long they are kept.
+- [ ] Privacy notice: a draft is in `src/content/privacy.ts` (readable copy: `docs/privacy-notice-draft.md`, regenerated with `npm run privacy:draft`). Resolve every `[TO CONFIRM]` item, have it reviewed under the Data Privacy Act of 2012 (RA 10173), then set `approved: true`. The form and the full notice stay hidden while any placeholder remains.
 - [ ] Optional `/terms` (`featureFlags.showTerms`; the page is not built yet)
 
 Accessibility (WCAG 2.2 AA) and performance figures are implementation targets verified by automated tooling. They are not certifications.

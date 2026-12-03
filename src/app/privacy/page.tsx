@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { privacy } from "@/content/privacy";
+import { isPrivacyNoticePublishable, privacy } from "@/content/privacy";
 import { pageMetadata } from "@/lib/metadata";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -35,7 +35,7 @@ function CurrentPractice() {
 }
 
 export default function PrivacyPage() {
-  const notice = privacy.approved ? privacy.approvedNotice : null;
+  const notice = isPrivacyNoticePublishable() ? privacy.notice : null;
   return (
     <>
       <PageHeader
@@ -58,6 +58,13 @@ export default function PrivacyPage() {
                       {p}
                     </p>
                   ))}
+                  {section.items ? (
+                    <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
+                      {section.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </section>
               ))}
               <section>
